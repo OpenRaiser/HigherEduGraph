@@ -1,113 +1,207 @@
-# HigherEduGraph
+<p align="center">
+  <img src="docs/assets/higher-edugraph-banner.svg" alt="HigherEduGraph — Open Ten-Discipline Higher Education Knowledge Atlas" width="100%" />
+</p>
 
-**HigherEduGraph** is an open, ten-discipline higher education knowledge graph and zero-dependency static explorer designed for curriculum planning, retrieval-augmented teaching agents, and structured scientific reasoning.
+<p align="center">
+  <strong>Open ten-discipline university &amp; graduate knowledge graph with an acyclic prerequisite DAG, explicit method applicability boundaries, pitfalls &amp; counterexamples, interactive web atlas, zero-dep CLI/MCP server, and Python/Node SDKs.</strong>
+</p>
 
-![HigherEduGraph Four-Layer Architecture](web/assets/figure-architecture.png)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## Highlights (`v1.0.0`)
+<p align="center">
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/release-v1.0.0-286b62?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0_external-1f554e?style=flat-square" alt="Zero External Dependencies" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache_2.0-315f80?style=flat-square" alt="Code Apache 2.0" /></a>
+  <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/data-CC_BY--SA_4.0-a85a23?style=flat-square" alt="Data CC BY-SA 4.0" /></a>
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/human__verified-0_(automated__reviewed)-6c7f7a?style=flat-square" alt="Governance Status" /></a>
+</p>
 
-| Metric | Value | Notes |
-|---|---:|---|
-| **Disciplines** | **10** | Mathematics, Physics, CS, EE, ME, Chemistry, Biology, Medicine, Econ-Finance, Law |
-| **Canonical Branches** | **123** | 15 in Mathematics + 12 in each of the other 9 disciplines |
-| **Concept Views** | **3,675** | 4 academic tiers (`undergrad_intro` 573 · `undergrad_core` 2,029 · `grad_foundational` 811 · `research_bridge` 262) |
-| **Structured KeyPoints** | **11,092** | Textbook-grade definitions/formulas/mechanisms with applicability conditions, boundary assumptions, pitfalls & counterexamples |
-| **Prerequisite Edges** | **4,590** | **4,288** hard prerequisites (**0 cycles** verified) + **302** recommended edges, including **184** cross-discipline bridges |
-| **Classic Textbooks** | **286** | Closed reference registry (`canonical_reference` topic guides; zero fabricated page/theorem numbers) |
-| **Lossless Merges** | **116** | Synonymous/fragment views redirected via `alias_map.json` |
+---
 
-![Ten-Discipline Landscape & Cross-Discipline Prerequisite Bridges](web/assets/figure-landscape.png)
+## Interactive Web Atlas Preview
 
-## Quickstart: Static Web Explorer
+Run `npm run serve` locally (Node.js `>= 20.11`, zero install) to launch the **Unified Full-Hierarchy Atlas** — navigate from the 4-cluster ten-discipline overview down to 123 canonical branches, 3,675 concept views, interactive prerequisite DAGs, cross-discipline bridges, and method boundary/counterexample cards.
 
-Requires **Node.js >= 20.11** and `tar`. **Zero npm dependencies** need to be installed.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/preview-atlas-overview.png" alt="Unified Ten-Discipline Atlas Overview" width="100%" /><br />
+      <strong>1. Full-Hierarchy Atlas Overview (<code>#/overview</code>)</strong><br />
+      <sub>4 discipline clusters, persistent 10-discipline / 123-branch Spine, 184 cross-discipline bridges, and 10×4 academic tier matrix.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/preview-discipline-branch.png" alt="Discipline and Canonical Branch Drill-Down" width="100%" /><br />
+      <strong>2. Discipline &amp; Branch Drill-Down (<code>#/discipline/mathematics</code>)</strong><br />
+      <sub>Explore canonical subfields, filter across four academic tiers, and jump directly into any concept workspace.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/preview-concept-boundaries.png" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /><br />
+      <strong>3. Concept Workspace &amp; Boundary Cards (<code>#/concept/view.mathematics.fourier-transform</code>)</strong><br />
+      <sub>Interactive force-directed DAG (hard vs. recommended edges, cross-discipline bridges, Focus Mode <code>F</code>) + applicability conditions, pitfalls &amp; counterexamples.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/preview-about-hero.png" alt="Live Interactive Hero Network and Verified Download" width="100%" /><br />
+      <strong>4. Live Hero Network &amp; Data Governance (<code>#/about</code>)</strong><br />
+      <sub>Interactive Fourier-Transform neighborhood SVG, full release KPIs, SHA-256 verified archive download, and explicit governance disclosures.</sub>
+    </td>
+  </tr>
+</table>
 
-```sh
-npm run build
-npm test
-npm run dev
+---
+
+## Why HigherEduGraph?
+
+Most university course graphs stop at topic titles. When teaching, solving advanced problems, or grounding scientific AI agents, mistakes rarely happen because an agent does not know the name of a theorem — they happen because it **applies a method outside its validity conditions** or **skips a hidden mathematical prerequisite**.
+
+HigherEduGraph v1.0.0 addresses this with four core design choices:
+
+1. **Method Boundaries & Counterexamples as First-Class Fields**: Every one of the `11,092` structured keypoints carries `applicability_conditions`, `boundary_assumptions`, `pitfall`, and `counterexample_or_nonexample` alongside core definitions and formulas.
+2. **Strict Separation of Hard DAG vs. Recommended Edges**: `4,288` hard prerequisites form a verified **0-cycle DAG** for topological study planning and root-gap diagnosis; `302` recommended edges remain separate so learning paths never loop or conflate mandatory foundations with optional links.
+3. **Explicit Cross-Discipline Bridges**: `184` directed cross-discipline bridges (**`13` hard + `171` recommended**) trace how foundational math and physics underpin engineering, life sciences, medicine, economics/finance, and law.
+4. **Honest Citations & Zero External Dependencies**: `286` closed-set classic textbooks serve strictly as thematic guides (`citation_level = "canonical_reference"`, zero fabricated page or theorem numbers). The entire runtime (Web Atlas, CLI, stdio MCP server, contract evaluator, Python SDK) needs **zero npm/pip installs**.
+
+---
+
+## Quickstart (30 Seconds, Zero Install)
+
+Requires **Node.js `>= 20.11`** (and optionally Python `>= 3.10` for the Python SDK).
+
+### 1. Run your first query right away
+```bash
+# Audit validity conditions, boundary assumptions, pitfalls & counterexamples
+npm run --silent query -- boundaries "中心极限定理"
+
+# Bilingual BM25 + exact/alias concept search
+npm run --silent query -- search "Fourier Transform"
+
+# Generate an acyclic Hard-DAG learning path
+npm run --silent query -- path "view.mathematics.fourier-transform"
+
+# Diagnose shared unmet prerequisite roots across multiple target concepts
+npm run --silent query -- gaps view.mathematics.heat-equation view.mathematics.wave-equation
 ```
 
-Then open <http://127.0.0.1:4174/HigherEduGraph/>. (Serve over HTTP rather than double-clicking `index.html` so the browser can fetch JSON shards.)
+### 2. Launch the Interactive Web Atlas locally
+```bash
+npm run build   # builds dist/ and runs strict public allowlist & zero-leak check
+npm run serve   # serves http://127.0.0.1:4174/HigherEduGraph/
+```
 
-### Explorer Features
-- **Instant BM25 Bilingual Search** (`/` shortcut): search all 3,675 concepts by Chinese name, English name, canonical branch, or merged aliases, filtered across 10 disciplines and 4 academic tiers.
-- **123-Branch Hierarchical Directory**: browse concepts grouped by discipline and canonical sub-branch.
-- **Interactive SVG Prerequisite Network**: expand 1–3 hops of prerequisites/successors, toggle `强先修 + 推荐` vs `仅强先修 DAG`, highlight **184 cross-discipline bridges**, drag nodes, zoom/pan, and inspect edge rationales.
-- **286 Classic Textbooks Directory**: explore closed-registry reference works by discipline & branch and jump directly to linked concepts.
-- **Topological Learning Path Planner**: generate a feasible dependency ordering along the hard-prerequisite DAG for any target concept; mastered checkboxes persist locally in `localStorage` and automatically prune upstream prerequisites.
-- **Permanent Hash Links, JSON Export & Verified Downloads**: copy deep links (`#/explore?node=...`), export any single concept with keypoints and neighbors as JSON, or download `higher-edugraph-v1.0.0.tar.gz` with its SHA-256 checksum.
-
-## Quickstart: Python Reader (Stdlib Only)
+### 3. Use via Node.js or Python SDK (stdlib only)
+```bash
+node examples/query.mjs
+python3 examples/query.py
+```
 
 ```python
 from python.higher_edugraph import HigherEduGraph
 
-# Load directly from the unpacked directory or the compressed .tar.gz release
-g = HigherEduGraph.load("data/higher-edugraph-v1.0.0.tar.gz")
-print(g.summary())
-
-# Search concepts
-hits = g.search("傅里叶变换", discipline="mathematics")
-view = hits[0]
-print(view["view_id"], view["local_name_zh"], view["tier"])
-
-# Inspect textbook-grade keypoints (with applicability conditions, pitfalls & counterexamples)
-for kp in g.get_keypoints(view["view_id"]):
-    print("-", kp["title"], "| Pitfall:", kp.get("pitfall", ""))
-
-# Compute topological hard-prerequisite learning path
-for step in g.learning_path(view["view_id"]):
-    print(f"  [{step['discipline']}] {step['local_name_zh']} ({step['tier']})")
+g = HigherEduGraph.load()
+hits = g.search("Fourier Transform", limit=3)
+steps = g.learning_path("view.mathematics.fourier-transform")
+print(len(steps), [s["local_name_zh"] for s in steps[-3:]])
 ```
 
-## Repository Structure
+---
 
-```text
-data/
-  higher-edugraph-v1.0.0.tar.gz         # Verified public release archive (6.4 MB)
-  higher-edugraph-v1.0.0.tar.gz.sha256  # SHA-256 integrity checksum
-  open/v1.0.0/                          # Auto-unpacked on build (gitignored)
-web/                                    # Static Explorer HTML/CSS/ESM + core BM25 & figures
-python/                                 # Zero-dependency Python reader
-schema/                                 # JSON Schema contracts for public records
-scripts/                                # Build, strict allowlist site audit, local preview
-tests/                                  # Real-data search, DAG, learning-path & audit tests
-.github/workflows/pages.yml             # Ready-to-enable GitHub Pages deployment workflow
-DATA_CARD.md                            # Complete dataset counts, schema & governance notes
-LICENSE / LICENSE-DATA                  # Apache 2.0 (code) / CC BY-SA 4.0 (data)
+## Connect to Claude Code & Codex (MCP + Agent Skills)
+
+HigherEduGraph ships with a **zero-dependency JSON-RPC 2.0 stdio MCP server** (`scripts/mcp.mjs`) and **3 ready-to-use Agent Skills** (`skills/`).
+
+### Preview or Apply Configuration Safely
+`setup:agent` is **dry-run by default** and never modifies your environment unless you explicitly pass `--write`:
+
+```bash
+# Print ready-to-copy JSON (.mcp.json) and TOML (~/.codex/config.toml)
+npm run setup:agent -- --print-config
+
+# Or write project .mcp.json / install bundled skills explicitly:
+npm run setup:agent -- --project --write
+npm run setup:agent -- --claude --write
+npm run setup:agent -- --codex --write
 ```
 
-## Deploying to GitHub Pages (When Ready)
+### 5 MCP Tools Exposed by `scripts/mcp.mjs`
 
-This repository is prepared locally without any remote configured yet. When you are ready to publish:
+| MCP Tool | Purpose |
+|---|---|
+| `heg_search` | Bilingual BM25 + alias search across 3,675 concepts (filterable by discipline & tier) |
+| `heg_get_concept` | Fetch full concept metadata, keypoints, hard/recommended prereqs, successors & textbook guides |
+| `heg_check_boundaries` | Extract applicability conditions, boundary assumptions, pitfalls & counterexamples (abstains on unknown concepts) |
+| `heg_learning_path` | Compute deterministic acyclic topological study sequence on the 4,288 hard-DAG edges |
+| `heg_diagnose_gaps` | Rank shared unmet prerequisite roots across multiple struggling target concepts |
 
-1. Push `main` to your GitHub repository.
-2. Under **Settings → Pages → Source**, choose **GitHub Actions**.
-3. Run the **Build & Deploy HigherEduGraph Explorer** workflow (`.github/workflows/pages.yml`). It verifies checksums, runs `npm run build`, `npm test`, and `npm run audit:site` before publishing `dist/`.
+### 3 Bundled Agent Skills (`skills/`)
+- [`skills/higher-edugraph/SKILL.md`](skills/higher-edugraph/SKILL.md) — General HigherEduGraph workflow, hard vs. recommended discipline, and citation/verification honesty rules.
+- [`skills/higher-ed-boundary-audit/SKILL.md`](skills/higher-ed-boundary-audit/SKILL.md) — Audit derivations, proofs, and claims against method validity conditions and counterexamples.
+- [`skills/higher-ed-prereq-planner/SKILL.md`](skills/higher-ed-prereq-planner/SKILL.md) — Plan personalized multi-week study sequences and diagnose shared foundational gaps.
 
-All web asset links use relative paths and hash routing (`#/explore`, `#/about`), so the site works seamlessly at both root domains and GitHub Pages project subpaths.
+### Example Prompts Once Connected
+> *"Before I apply the Central Limit Theorem to a Binomial(30, 0.001) tail probability, call `heg_check_boundaries` to verify the validity conditions and check whether n=30 is sufficient."*
 
-## Honest Scope & Data Governance
+> *"I'm struggling with both the Heat Equation and Wave Equation even though I know single-variable derivatives. Use `heg_diagnose_gaps` and `heg_learning_path` to identify my shared unmet roots and build a topological catch-up order."*
 
-- **No private or production artifacts**: Internal pipeline logs, crawl traces, model evaluation caches, and downstream synthetic benchmarks are excluded from this open release.
-- **Review status (`human_verified = 0`)**: Every concept view, keypoint, and prerequisite edge passed automated schema validation, global hard-DAG acyclicity checks (`0` cycles), closed-registry textbook checks, and multi-model consistency checks. Independent human domain-expert sign-off has **not** been conducted.
-- **Textbook citation boundary**: All references use `citation_level = "canonical_reference"` — topic-level pointers to 286 classic textbooks with zero fabricated page numbers, theorem numbers, or statutory article numbers.
-- **Learning paths**: Prerequisite orderings reflect conceptual dependency structure on the hard DAG and do not guarantee institutional course equivalence or causal learning gains.
+---
 
-See [`DATA_CARD.md`](DATA_CARD.md) for detailed counts and field definitions.
+## Reproducible Higher-Ed Use Cases & Contract Self-Check
 
-## License
+See [`docs/USE_CASES.md`](docs/USE_CASES.md) for **3 fully reproducible higher-education workflows** with exact CLI commands and real captured outputs (no LLM API keys required):
+1. **Method Applicability & Counterexample Audit** — disproving the *"n ≥ 30 always guarantees CLT accuracy"* misconception with an explicit Binomial(30, 0.001) failure case.
+2. **Acyclic Hard-DAG Prerequisite Path** — 10-step mandatory path into `view.mathematics.fourier-transform` plus cross-discipline downstream reach into Economics/Finance, Mechanical Engineering, Medicine, and Physics.
+3. **Multi-Target Shared Root-Gap Diagnosis** — pruning 6 mastered calculus concepts to isolate the 3 shared `[UNMET ROOT]` prerequisites blocking both Heat and Wave Equations.
 
-- **Code** (`web/`, `scripts/`, `python/`, `tests/`, `schema/`): [Apache License 2.0](LICENSE)
-- **Public Dataset** (`data/higher-edugraph-v1.0.0.tar.gz`): [CC BY-SA 4.0](LICENSE-DATA)
-
-## Citation
-
-```bibtex
-@misc{higheredugraph2026,
-  title  = {HigherEduGraph: A Ten-Discipline Higher Education Knowledge Graph and Prerequisite DAG},
-  year   = {2026},
-  note   = {Public Dataset Release v1.0.0 (CC BY-SA 4.0) and Static Explorer (Apache 2.0)}
-}
+Run the built-in deterministic contract self-check (verifies structure, hard/recommended separation, cross-discipline bridge accounting, unknown-concept abstention, and governance metadata):
+```bash
+npm run eval -- --self-check   # 6/6 deterministic contract checks passed
+npm run verify                 # build + unit/MCP/parity tests + eval + allowlist audit
 ```
+
+---
+
+## Dataset Scale & Discipline Coverage (`v1.0.0`)
+
+| Metric | Value | Notes |
+|---|---:|---|
+| Disciplines | **10** | Foundational Sciences (3), Computing & Engineering (3), Life & Medical (2), Economics/Finance & Law (2) |
+| Canonical Branches | **123** | Normalized university/graduate subfields |
+| Concept Views | **3,675** | Across 4 tiers: `undergrad_intro` (573), `undergrad_core` (2,029), `grad_foundational` (811), `research_bridge` (262) |
+| Structured KeyPoints | **11,092** | Every keypoint includes applicability conditions, boundary assumptions, pitfall & counterexample |
+| Prerequisite Edges | **4,590** | **`4,288` hard prerequisites (verified 0 cycles)** + **`302` recommended edges** (kept strictly separate) |
+| Cross-Discipline Bridges | **184** | **`13` hard bridges** + **`171` recommended bridges** |
+| Classic Textbook Guides | **286** | Closed-set registry, `citation_level = "canonical_reference"` (zero fabricated page/theorem numbers) |
+
+| Discipline | Branches | Concepts | KeyPoints | Textbooks |
+|---|---:|---:|---:|---:|
+| Mathematics (`mathematics`) | 15 | 479 | 1,484 | 51 |
+| Biology (`biology`) | 12 | 369 | 1,108 | 24 |
+| Medicine (`medicine`) | 12 | 366 | 1,101 | 24 |
+| Physics (`physics`) | 12 | 364 | 1,098 | 27 |
+| Law (`law`) | 12 | 359 | 1,077 | 24 |
+| Mechanical Engineering (`mechanical-engineering`) | 12 | 357 | 1,075 | 25 |
+| Electrical Engineering (`electrical-engineering`) | 12 | 352 | 1,059 | 25 |
+| Computer Science (`computer-science`) | 12 | 349 | 1,050 | 39 |
+| Economics & Finance (`economics-finance`) | 12 | 343 | 1,029 | 24 |
+| Chemistry (`chemistry`) | 12 | 337 | 1,011 | 23 |
+
+---
+
+## Honest Governance & Public Hygiene
+
+- **Automated Review (`human_verified = 0`)**: Every concept view and keypoint passed automated schema validation, 0-cycle hard-DAG verification, and multi-model consistency audits, but **independent human subject-matter expert sign-off has not yet been performed**. This status is disclosed explicitly in `DATA_CARD.md`, every CLI/MCP JSON response, and every concept card in the web explorer.
+- **No Fabricated Citations**: All textbook links are thematic guides (`canonical_reference`) pointing only to the 286 curated works in `textbooks_registry.json`.
+- **Clean Public Release Only**: Contains only the sanitized v1.0.0 graph (`data/open/v1.0.0/` and SHA-256 verified `data/higher-edugraph-v1.0.0.tar.gz`) and zero-dep explorer/CLI/MCP/SDK code. No internal crawls, private benchmarks, or operational logs are included — verified automatically by `npm run audit:site`.
+
+See [`DATA_CARD.md`](DATA_CARD.md) for full provenance, schema details, and known limitations.
+
+---
+
+## Contributing, License & Citation
+
+- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) (especially human expert verification and boundary/counterexample refinement). Coding agents modifying this repository should read [`AGENTS.md`](AGENTS.md).
+- **Code License**: [Apache License 2.0](LICENSE)
+- **Data License**: [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE-DATA)
+- **Citation**: See [`CITATION.cff`](CITATION.cff).

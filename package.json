@@ -2,16 +2,20 @@
   "name": "higher-edugraph",
   "version": "1.0.0",
   "type": "module",
-  "description": "HigherEduGraph: Ten-discipline higher education knowledge graph, prerequisite DAG, and zero-dependency static explorer",
+  "description": "HigherEduGraph: Ten-discipline higher education knowledge graph, Unified Atlas explorer, CLI, stdio MCP server, Agent Skills, and contract evaluators (zero external npm dependencies)",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20.11"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "query": "node scripts/query.mjs",
+    "mcp": "node scripts/mcp.mjs",
+    "setup:agent": "node scripts/setup-agent.mjs",
+    "eval": "node evaluators/run.mjs",
     "audit:site": "node scripts/verify-public-site.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run build && npm test && npm run audit:site",
+    "verify": "npm run build && npm test && npm run eval -- --self-check && npm run audit:site",
     "dev": "node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs"
   }

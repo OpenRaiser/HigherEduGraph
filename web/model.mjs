@@ -17,7 +17,7 @@ export const TIERS = {
   undergrad_intro: '本科入门',
   undergrad_core: '本科核心',
   grad_foundational: '研究生基础',
-  research_bridge: '研究前沿',
+  research_bridge: '研究衔接',
 };
 
 export const TIER_ORDER = {

@@ -59,7 +59,7 @@ export async function verifyPublicSite(root = fileURLToPath(new URL('../dist/', 
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Invalid release version: ${version}`);
 
   const allowed = new Set([
-    'index.html', '404.html', 'styles.css', 'app.mjs', 'model.mjs', 'network.mjs',
+    'index.html', '404.html', 'styles.css', 'app.mjs', 'model.mjs', 'network.mjs', 'overview.mjs', 'hero.mjs',
     '.nojekyll', 'LICENSE', 'LICENSE-DATA', 'DATA_CARD.md',
     'assets/favicon.svg', 'assets/figure-architecture.png', 'assets/figure-landscape.png',
     'core/bm25.mjs', 'core/tokenize.mjs',

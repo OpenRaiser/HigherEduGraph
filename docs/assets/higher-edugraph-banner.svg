@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 280" width="1100" height="280" role="img" aria-label="HigherEduGraph — Open Ten-Discipline Higher Education Knowledge Atlas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132126"/>
+      <stop offset="55%" stop-color="#1a2f36"/>
+      <stop offset="100%" stop-color="#1e3d3a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#3ca28f" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1a2f36" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#63988e" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+
+  <rect width="1100" height="280" rx="16" fill="url(#bg)"/>
+  <rect width="1100" height="280" rx="16" fill="url(#dots)"/>
+  <rect width="1100" height="280" rx="16" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1098" height="278" rx="15" fill="none" stroke="#3b6660" stroke-opacity="0.45"/>
+
+  <!-- Left brand & copy -->
+  <g transform="translate(52, 46)">
+    <rect x="0" y="0" width="328" height="24" rx="12" fill="#234843" stroke="#3c776e" stroke-opacity="0.7"/>
+    <circle cx="14" cy="12" r="4" fill="#7cd4be"/>
+    <text x="26" y="16" fill="#bfe7dc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">OPEN HIGHER EDUCATION KNOWLEDGE ATLAS · v1.0.0</text>
+
+    <text x="0" y="78" fill="#ffffff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">HigherEduGraph</text>
+    <circle cx="371" cy="70" r="6" fill="#7cd4be"/>
+
+    <text x="0" y="114" fill="#cde1dc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400">Ten-discipline university &amp; graduate prerequisite DAG with explicit</text>
+    <text x="0" y="138" fill="#cde1dc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400">method applicability, boundary assumptions, pitfalls &amp; counterexamples.</text>
+
+    <!-- Metric pills -->
+    <g transform="translate(0, 162)" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="650">
+      <rect x="0" y="0" width="118" height="28" rx="6" fill="#1e3c39" stroke="#3e746c"/>
+      <text x="12" y="18" fill="#e9f6f2">10 Disciplines</text>
+
+      <rect x="126" y="0" width="128" height="28" rx="6" fill="#1e3c39" stroke="#3e746c"/>
+      <text x="138" y="18" fill="#e9f6f2">3,675 Concepts</text>
+
+      <rect x="262" y="0" width="142" height="28" rx="6" fill="#1e3c39" stroke="#3e746c"/>
+      <text x="274" y="18" fill="#e9f6f2">11,092 KeyPoints</text>
+
+      <rect x="412" y="0" width="166" height="28" rx="6" fill="#2c2a22" stroke="#c46c3a" stroke-opacity="0.75"/>
+      <text x="424" y="18" fill="#f6cdb4">4,288 Hard DAG (0 cycles)</text>
+    </g>
+  </g>
+
+  <!-- Right stylized knowledge DAG -->
+  <g transform="translate(715, 22)">
+    <rect x="0" y="0" width="340" height="236" rx="14" fill="#101d22" fill-opacity="0.62" stroke="#355d57" stroke-opacity="0.65"/>
+
+    <!-- Edges -->
+    <g stroke-linecap="round">
+      <line x1="78" y1="68" x2="170" y2="118" stroke="#6db7a4" stroke-width="2.2"/>
+      <line x1="78" y1="168" x2="170" y2="118" stroke="#6db7a4" stroke-width="2.2"/>
+      <line x1="170" y1="118" x2="270" y2="62" stroke="#d98555" stroke-width="2.2"/>
+      <line x1="170" y1="118" x2="278" y2="128" stroke="#d98555" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="170" y1="118" x2="262" y2="184" stroke="#6db7a4" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <line x1="78" y1="68" x2="170" y2="48" stroke="#53847c" stroke-width="1.4"/>
+      <line x1="170" y1="48" x2="270" y2="62" stroke="#53847c" stroke-width="1.4"/>
+    </g>
+
+    <!-- Nodes -->
+    <circle cx="170" cy="118" r="26" fill="#286b62" fill-opacity="0.28" stroke="#7cd4be" stroke-width="1.2"/>
+    <circle cx="170" cy="118" r="15" fill="#2f8577" stroke="#ffffff" stroke-width="2.2"/>
+
+    <circle cx="78" cy="68" r="10" fill="#4f998a" stroke="#e9f6f2" stroke-width="1.8"/>
+    <circle cx="78" cy="168" r="10" fill="#4f998a" stroke="#e9f6f2" stroke-width="1.8"/>
+    <circle cx="170" cy="48" r="8" fill="#3a728c" stroke="#e9f6f2" stroke-width="1.5"/>
+    <circle cx="270" cy="62" r="10.5" fill="#c46c3a" stroke="#fff3ec" stroke-width="1.8"/>
+    <circle cx="278" cy="128" r="9.5" fill="#c46c3a" stroke="#fff3ec" stroke-width="1.8"/>
+    <circle cx="262" cy="184" r="9.5" fill="#3e829c" stroke="#e9f6f2" stroke-width="1.8"/>
+
+    <!-- Labels -->
+    <g font-family="Inter,Segoe UI,Arial,sans-serif" text-anchor="middle">
+      <text x="170" y="156" fill="#ffffff" font-size="11.5" font-weight="700">Fourier Transform</text>
+      <text x="170" y="169" fill="#8fd3c2" font-size="9">Math · Analysis</text>
+
+      <text x="78" y="92" fill="#cde1dc" font-size="9.5" font-weight="600">Lebesgue Integral</text>
+      <text x="78" y="192" fill="#cde1dc" font-size="9.5" font-weight="600">Complex Analysis</text>
+      <text x="170" y="32" fill="#9bc2cc" font-size="9">Hilbert Space</text>
+
+      <text x="270" y="43" fill="#f7c8ad" font-size="9.5" font-weight="700">EE · Signals</text>
+      <text x="278" y="151" fill="#f7c8ad" font-size="9.5" font-weight="700">Physics · Optics</text>
+      <text x="262" y="207" fill="#b4d4e0" font-size="9.5" font-weight="600">CS · FFT</text>
+    </g>
+
+    <!-- Footer tag -->
+    <text x="16" y="224" fill="#82a59d" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9.5">184 cross-discipline bridges (13 hard + 171 recommended) · MCP + CLI + Atlas</text>
+  </g>
+</svg>
