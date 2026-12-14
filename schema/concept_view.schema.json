@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://higher-edugraph.open/schema/concept_view.schema.json",
+  "title": "HigherEduGraph ConceptView",
+  "type": "object",
+  "required": [
+    "type",
+    "view_id",
+    "concept_key",
+    "discipline",
+    "canonical_branch",
+    "tier",
+    "local_name_zh",
+    "keypoint_keys",
+    "review_status",
+    "graph_version"
+  ],
+  "properties": {
+    "type": { "const": "ConceptView" },
+    "view_id": { "type": "string", "pattern": "^view\\.[a-z-]+\\.[a-z0-9-]+$" },
+    "concept_key": { "type": "string" },
+    "concept_uid": { "type": "string" },
+    "discipline": {
+      "enum": [
+        "mathematics", "physics", "computer-science", "electrical-engineering",
+        "mechanical-engineering", "chemistry", "biology", "medicine",
+        "economics-finance", "law"
+      ]
+    },
+    "canonical_branch": { "type": "string", "minLength": 1 },
+    "tier": { "enum": ["undergrad_intro", "undergrad_core", "grad_foundational", "research_bridge"] },
+    "local_name_zh": { "type": "string", "minLength": 1 },
+    "local_name_en": { "type": "string" },
+    "learning_objectives": { "type": "array", "items": { "type": "string" } },
+    "scope_distinction": { "type": "string" },
+    "keypoint_keys": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "review_status": { "const": "automated_reviewed" },
+    "graph_version": { "const": "1.0.0" }
+  }
+}

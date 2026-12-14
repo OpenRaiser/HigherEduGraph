@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HigherEduGraph — Explore connected university knowledge</title>
+  <meta name="description" content="Explore HigherEduGraph v1.0.0: 10 university disciplines, 123 canonical branches, 3,675 concept views, 11,092 textbook-grade keypoints, 4,590 prerequisite edges (0 cycles), and 286 classic reference textbooks.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#/explore" aria-label="HigherEduGraph 首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 24L18 8L29 23L8 24M18 8V29"/><circle cx="8" cy="24" r="4"/><circle cx="18" cy="8" r="4"/><circle cx="29" cy="23" r="4"/><circle cx="18" cy="29" r="3"/></svg><span>HigherEduGraph<span class="brand-light"> Explorer</span></span></a>
+    <nav aria-label="主导航"><a id="nav-explore" href="#/explore" class="nav-link active">知识探索</a><a id="nav-about" href="#/about" class="nav-link">关于数据集</a></nav>
+    <div class="header-end"><span class="release-pill"><i></i> Open v1.0.0 · 10 Disciplines</span><a id="download-top" class="button quiet compact" href="#/about">下载数据 <span aria-hidden="true">↗</span></a></div>
+  </header>
+
+  <div id="loading" class="loading-screen"><div class="loader-orbit"></div><h1>正在连接高校学科知识…</h1><p id="loading-text">加载 HigherEduGraph 公开图谱与 BM25 检索索引</p></div>
+
+  <main id="explorer" class="workspace" hidden>
+    <aside class="search-panel" aria-label="检索与分支导航">
+      <div class="search-top">
+        <div class="eyebrow">EXPLORE THE GRAPH</div>
+        <h1>从一个大学概念开始<span class="teal-dot">.</span></h1>
+        <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="搜索中英文概念、分支或别名" aria-label="搜索中英文概念、分支或别名" autocomplete="off"><kbd>/</kbd></label>
+        <div class="filter-row">
+          <select id="discipline" aria-label="学科筛选"><option value="">全部十学科</option></select>
+          <select id="tier" aria-label="层级筛选">
+            <option value="">全部学术层级</option>
+            <option value="undergrad_intro">本科入门</option>
+            <option value="undergrad_core">本科核心</option>
+            <option value="grad_foundational">研究生基础</option>
+            <option value="research_bridge">研究前沿</option>
+          </select>
+        </div>
+        <div class="sidebar-tabs" role="tablist">
+          <button id="browse-results" class="active" role="tab" aria-selected="true">概念列表</button>
+          <button id="browse-tree" role="tab" aria-selected="false">分支目录</button>
+          <span id="result-count"></span>
+        </div>
+      </div>
+      <div id="result-list" class="result-list" aria-live="polite"></div>
+      <div class="sidebar-foot"><span class="live-dot"></span><span id="sidebar-stat">3,675 concepts · 10 disciplines</span></div>
+    </aside>
+
+    <section class="graph-panel" aria-label="知识先修关系图谱">
+      <div class="graph-top">
+        <div><div class="eyebrow">KNOWLEDGE IN CONTEXT</div><h2 id="graph-title">先修关系图谱</h2></div>
+        <div class="view-switch" role="tablist">
+          <button id="view-network" class="active" role="tab" aria-selected="true">关系图谱</button>
+          <button id="view-textbooks" role="tab" aria-selected="false">经典教材 (286)</button>
+        </div>
+      </div>
+      <div id="graph-controls" class="graph-controls">
+        <div class="segmented" aria-label="关系方向">
+          <button class="active" data-direction="both" aria-pressed="true">全部关系</button>
+          <button data-direction="prerequisites" aria-pressed="false">先修依赖</button>
+          <button data-direction="successors" aria-pressed="false">后继概念</button>
+        </div>
+        <label class="depth-control">边强度
+          <select id="strength" aria-label="先修边强度">
+            <option value="all" selected>强先修 + 推荐</option>
+            <option value="hard">仅强先修 DAG</option>
+          </select>
+        </label>
+        <label class="depth-control">展开
+          <select id="depth" aria-label="关系跳数">
+            <option value="1">1 跳</option>
+            <option value="2" selected>2 跳</option>
+            <option value="3">3 跳</option>
+          </select>
+        </label>
+      </div>
+      <div id="network-stage" class="network-stage">
+        <svg id="network" role="img" aria-label="可交互高校知识先修图谱"></svg>
+        <div id="graph-tooltip" class="graph-tooltip" hidden></div>
+        <div class="canvas-tools">
+          <button id="zoom-in" title="放大" aria-label="放大">+</button>
+          <button id="zoom-out" title="缩小" aria-label="缩小">−</button>
+          <button id="zoom-fit" title="适应画布" aria-label="适应画布">⤢</button>
+        </div>
+        <div id="graph-status" class="graph-status"></div>
+        <div class="canvas-hint">拖动节点 · 滚轮缩放 · 点击探索</div>
+      </div>
+      <div id="textbook-stage" class="textbook-stage" hidden></div>
+      <div id="graph-legend" class="graph-legend">
+        <span><i class="legend-dot focus"></i>当前概念</span>
+        <span><i class="legend-dot prerequisite"></i>先修前置</span>
+        <span><i class="legend-dot successor"></i>后继延伸</span>
+        <span><i class="legend-dot bridge"></i>跨学科桥</span>
+        <span class="edge-key">实线 → 强先修 · 虚线 → 推荐关联</span>
+      </div>
+      <div class="graph-footer">
+        <div><span class="eyebrow">YOUR LEARNING PATH</span><p>基于无环强先修 DAG，为目标概念生成可行学习顺序。</p></div>
+        <button id="open-path" class="button primary">规划学习路径 <span>↗</span></button>
+      </div>
+    </section>
+
+    <aside class="detail-panel" aria-label="概念详情">
+      <div id="detail-heading" class="detail-heading"></div>
+      <div id="detail-tabs" class="detail-tabs" role="tablist">
+        <button class="active" data-tab="keypoints" role="tab" aria-selected="true">教材要点</button>
+        <button data-tab="prereqs" role="tab" aria-selected="false">先修与目标</button>
+        <button data-tab="textbooks" role="tab" aria-selected="false">经典教材</button>
+      </div>
+      <div id="detail-content" class="detail-content" aria-live="polite"></div>
+      <div class="detail-foot">
+        <button id="copy-link" class="text-button">复制概念链接 ↗</button>
+        <button id="export-node" class="text-button">导出 JSON ↓</button>
+      </div>
+    </aside>
+  </main>
+
+  <main id="about" class="about-page" hidden>
+    <section class="about-hero">
+      <div class="eyebrow">HIGHER EDUCATION KNOWLEDGE INFRASTRUCTURE</div>
+      <h1>十科互联，<br>从基础到前沿有迹可循<span>.</span></h1>
+      <p>HigherEduGraph 将数学、物理、计算机、电气、机械、化学、生物、医学、经济金融与法学十个学科的 3,675 个核心概念、11,092 条教材级要点（含适用条件、边界假设、常见误区与反例）、4,288 条无环强先修边与 286 本经典教材导读组织在同一开源数据底座中。</p>
+      <div class="hero-actions">
+        <a href="#/explore" class="button primary">进入知识图谱 ↗</a>
+        <a id="download-about" class="button secondary" download>下载公开数据 ↓</a>
+      </div>
+      <div class="hero-annotation">10 学科 · 123 规范分支 · 0 环强先修 DAG · 184 条跨科强桥</div>
+    </section>
+
+    <div id="about-stats" class="about-stats"></div>
+
+    <section class="about-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / CONNECTED ARCHITECTURE</div><h2>四层贯通的高等教育知识结构</h2></div>
+        <p>学科分支、概念视图、无环先修网络与教材级要点统一索引，显式区分本科入门、本科核心、研究生基础与研究前沿四个学术层级。</p>
+      </div>
+      <figure><img src="assets/figure-architecture.png" loading="lazy" alt="HigherEduGraph 四层数据结构与公开治理保证"><figcaption>Figure 1 · Four-layer architecture of HigherEduGraph v1.0.0: Taxonomy, ConceptViews, Prerequisite DAG, and Structured KeyPoints + Closed Textbook Registry.</figcaption></figure>
+    </section>
+
+    <section class="about-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / DISCIPLINE LANDSCAPE &amp; BRIDGES</div><h2>十科层级分布与 184 条跨学科先修桥</h2></div>
+        <p>数据自然呈现出清晰的学科基础依赖流向：数学支撑物理/计算机/工科/经管，物理支撑电气/机械/化学，化学与生物汇入医学。</p>
+      </div>
+      <figure><img src="assets/figure-landscape.png" loading="lazy" alt="十学科概念层级分布与跨学科先修桥矩阵"><figcaption>Figure 2 · Left: ConceptView and KeyPoint counts stacked across four academic tiers. Right: Cross-discipline prerequisite bridge matrix (184 directed bridges).</figcaption></figure>
+    </section>
+
+    <section class="about-bottom">
+      <div>
+        <div class="eyebrow">OPEN &amp; HONEST GOVERNANCE</div>
+        <h2>浏览、下载、构建你的教育与科研应用</h2>
+        <p>本开源包仅包含清洗后的公开知识图谱与探索器代码，不包含任何生产日志、爬取原始记录或私有数据。经典教材引用统一采用 <code>canonical_reference</code> 主题导读口径，零伪造页码、定理号或法条号。</p>
+        <p>全部概念、要点与先修边已通过自动结构审计、无环校验与多模型一致性复核；独立人工学科专家签审尚未开展（<code>human_verified = 0</code>）。学习路径依据强先修 DAG 拓扑排序生成，已掌握标记仅存于浏览器本地。</p>
+      </div>
+      <div class="download-card">
+        <strong>HigherEduGraph v1.0.0 Public Release</strong>
+        <p id="download-description"></p>
+        <a id="download-card" class="button primary" download>下载完整公开包 ↓</a>
+        <a href="DATA_CARD.md" target="_blank">数据卡 · DATA_CARD.md ↗</a>
+        <a href="LICENSE-DATA" target="_blank">数据许可 · CC BY-SA 4.0 ↗</a>
+        <a href="LICENSE" target="_blank">代码许可 · Apache 2.0 ↗</a>
+        <a id="checksum-link" download>SHA-256 校验文件 ↓</a>
+      </div>
+    </section>
+
+    <footer class="about-footer"><span>HigherEduGraph · Open ten-discipline higher education knowledge graph</span><a href="#/explore">返回探索 ↗</a></footer>
+  </main>
+
+  <dialog id="path-dialog">
+    <div class="dialog-header">
+      <div><div class="eyebrow">PREREQUISITE-BASED PLANNING</div><h2 id="path-title">学习路径</h2></div>
+      <button id="close-path" class="icon-button" aria-label="关闭学习路径">×</button>
+    </div>
+    <p id="path-description" class="dialog-description"></p>
+    <div id="known-summary" class="known-summary"></div>
+    <div id="path-content" class="path-content"></div>
+    <div class="dialog-bottom"><span>基于强先修无环 DAG 的可行依赖顺序；勾选已掌握节点将自动收敛其前置链。</span><button id="clear-known" class="text-button">清空已掌握标记</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript，以浏览、检索和展开 HigherEduGraph 公开数据。</noscript>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
