@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://higher-edugraph.open/schema/keypoint.schema.json",
+  "title": "HigherEduGraph KeyPoint",
+  "type": "object",
+  "required": [
+    "type",
+    "key",
+    "view_id",
+    "discipline",
+    "canonical_branch",
+    "kind",
+    "title",
+    "body",
+    "review_status",
+    "graph_version"
+  ],
+  "properties": {
+    "type": { "const": "KeyPoint" },
+    "key": { "type": "string", "minLength": 1 },
+    "view_id": { "type": "string" },
+    "discipline": { "type": "string" },
+    "canonical_branch": { "type": "string" },
+    "kind": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "body": { "type": "string", "minLength": 1 },
+    "applicability_conditions": { "type": "array", "items": { "type": "string" } },
+    "boundary_assumptions": { "type": "array", "items": { "type": "string" } },
+    "pitfall": { "type": "string" },
+    "counterexample_or_nonexample": { "type": "string" },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["work_id", "locator"],
+        "properties": {
+          "work_id": { "type": "string" },
+          "locator": { "type": "string" },
+          "citation_level": { "const": "canonical_reference" }
+        }
+      }
+    },
+    "review_status": { "const": "automated_reviewed" },
+    "graph_version": { "const": "1.0.0" }
+  }
+}

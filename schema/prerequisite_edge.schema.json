@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://higher-edugraph.open/schema/prerequisite_edge.schema.json",
+  "title": "HigherEduGraph PrerequisiteEdge",
+  "type": "object",
+  "required": [
+    "type",
+    "source_view",
+    "target_view",
+    "edge_scope",
+    "source_discipline",
+    "target_discipline",
+    "strength",
+    "graph_version"
+  ],
+  "properties": {
+    "type": { "const": "PrerequisiteEdge" },
+    "source_view": { "type": "string" },
+    "target_view": { "type": "string" },
+    "edge_scope": { "enum": ["intra_discipline", "cross_discipline_bridge"] },
+    "source_discipline": { "type": "string" },
+    "target_discipline": { "type": "string" },
+    "strength": { "enum": ["hard", "recommended"] },
+    "required_for_step": { "type": "string" },
+    "rationale": { "type": "string" },
+    "graph_version": { "const": "1.0.0" }
+  }
+}
