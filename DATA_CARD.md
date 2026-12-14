@@ -16,7 +16,7 @@ This archive contains the public `v1.0.0` JSONL release of **HigherEduGraph**, a
 | — Hard prerequisites (0 cycles) | 4,288 |
 | — Recommended prerequisites | 302 |
 | — Intra-discipline edges | 4,406 |
-| — Cross-discipline bridge edges | 184 |
+| — Cross-discipline bridge edges (13 hard + 171 recommended) | 184 |
 | Classic reference textbooks (`textbooks_registry.json`) | 286 |
 | Lossless concept merge groups (`alias_map.json`) | 116 |
 

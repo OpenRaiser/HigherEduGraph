@@ -1,5 +1,7 @@
 import { HigherEduGraphModel, DISCIPLINES, TIERS, KP_KINDS } from './model.mjs';
 import { NetworkView } from './network.mjs';
+import { renderSpine, renderOverviewStage, renderDisciplineStage, renderBranchStage } from './overview.mjs';
+import { renderHeroNetwork } from './hero.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,19 +24,16 @@ async function fetchJson(rel) {
 const state = {
   model: null,
   network: null,
-  page: 'explore',
-  browseMode: 'results', // 'results' | 'tree'
-  centerMode: 'network', // 'network' | 'textbooks'
-  detailTab: 'keypoints', // 'keypoints' | 'prereqs' | 'textbooks'
+  route: { view: 'overview', discipline: '', branch: '', concept: '' },
+  centerMode: 'network',
+  detailTab: 'keypoints',
   direction: 'both',
   strength: 'all',
   depth: 2,
-  discipline: '',
-  tier: '',
-  query: '',
+  tierFilter: '',
+  focusMode: false,
   selectedKey: '',
   known: loadKnown(),
-  tbDisc: 'mathematics',
 };
 
 let toastTimer = null;
@@ -46,65 +45,61 @@ function toast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 2400);
 }
 
-function parseHash() {
+function parseRoute() {
   const raw = location.hash.replace(/^#\/?/, '');
-  if (!raw || raw.startsWith('explore')) {
+  if (!raw || raw === 'overview') return { view: 'overview', discipline: '', branch: '', concept: '' };
+  if (raw.startsWith('about')) return { view: 'about', discipline: '', branch: '', concept: '' };
+  if (raw.startsWith('discipline/')) {
+    const d = decodeURIComponent(raw.slice('discipline/'.length).split('?')[0]);
+    return { view: 'discipline', discipline: d, branch: '', concept: '' };
+  }
+  if (raw.startsWith('branch/')) {
+    const rest = raw.slice('branch/'.length).split('?')[0];
+    const idx = rest.indexOf('/');
+    const d = decodeURIComponent(idx >= 0 ? rest.slice(0, idx) : rest);
+    const br = decodeURIComponent(idx >= 0 ? rest.slice(idx + 1) : '');
+    return { view: 'branch', discipline: d, branch: br, concept: '' };
+  }
+  if (raw.startsWith('concept/')) {
+    const k = decodeURIComponent(raw.slice('concept/'.length).split('?')[0]);
+    return { view: 'concept', discipline: '', branch: '', concept: k };
+  }
+  if (raw.startsWith('explore')) {
     const idx = raw.indexOf('?');
     const params = idx >= 0 ? new URLSearchParams(raw.slice(idx + 1)) : new URLSearchParams();
-    return { page: 'explore', key: params.get('node') || '' };
+    const k = params.get('node') || '';
+    return k ? { view: 'concept', discipline: '', branch: '', concept: k } : { view: 'overview', discipline: '', branch: '', concept: '' };
   }
-  if (raw.startsWith('about')) return { page: 'about', key: '' };
-  return { page: 'explore', key: '' };
+  return { view: 'overview', discipline: '', branch: '', concept: '' };
 }
 
-function setHash(page, key = '') {
-  const target = page === 'about' ? '#/about' : (key ? `#/explore?node=${encodeURIComponent(key)}` : '#/explore');
-  if (location.hash !== target) history.replaceState(null, '', target);
+function navigate(hash, opts = {}) {
+  if (opts.setTier !== undefined) {
+    state.tierFilter = opts.setTier;
+    $('tier-filter').value = state.tierFilter;
+  }
+  if (location.hash !== hash) location.hash = hash;
+  else applyRoute();
 }
 
-function renderSidebar() {
+function renderBreadcrumb() {
+  const r = state.route;
   const m = state.model;
-  const listEl = $('result-list');
-  if (state.browseMode === 'results') {
-    const hits = m.search(state.query, { discipline: state.discipline, tier: state.tier, limit: 140 });
-    $('result-count').textContent = `${hits.length} 条`;
-    if (!hits.length) {
-      listEl.innerHTML = `<div style="padding:24px 12px;color:var(--muted);text-align:center;font-size:12.5px">未找到匹配概念，请尝试调整关键词或筛选条件。</div>`;
-      return;
+  const parts = [`<a href="#/overview" class="crumb-link">全十科全景</a>`];
+  if (r.view === 'discipline' && r.discipline) {
+    parts.push(`<span class="crumb-sep">›</span><span class="crumb-now">${esc(DISCIPLINES[r.discipline] || r.discipline)}</span>`);
+  } else if (r.view === 'branch' && r.discipline) {
+    parts.push(`<span class="crumb-sep">›</span><a href="#/discipline/${encodeURIComponent(r.discipline)}" class="crumb-link">${esc(DISCIPLINES[r.discipline] || r.discipline)}</a>`);
+    parts.push(`<span class="crumb-sep">›</span><span class="crumb-now">${esc(r.branch)}</span>`);
+  } else if (r.view === 'concept') {
+    const n = m.byKey.get(state.selectedKey);
+    if (n) {
+      parts.push(`<span class="crumb-sep">›</span><a href="#/discipline/${encodeURIComponent(n.discipline)}" class="crumb-link">${esc(DISCIPLINES[n.discipline] || n.discipline)}</a>`);
+      parts.push(`<span class="crumb-sep">›</span><a href="#/branch/${encodeURIComponent(n.discipline)}/${encodeURIComponent(n.branch)}" class="crumb-link">${esc(n.branch)}</a>`);
+      parts.push(`<span class="crumb-sep">›</span><span class="crumb-now">${esc(n.name)}</span>`);
     }
-    listEl.innerHTML = hits.map(n => `
-      <button class="result-item${n.key === state.selectedKey ? ' active' : ''}" data-select="${esc(n.key)}">
-        <span class="result-arrow">→</span>
-        <h3>${esc(n.name)}</h3>
-        <div class="result-path">${esc(DISCIPLINES[n.discipline] || n.discipline)} · ${esc(n.branch)} · ${esc(TIERS[n.tier] || n.tier)}</div>
-      </button>`).join('');
-  } else {
-    // Group by discipline -> canonical branch
-    const discFilter = state.discipline;
-    const branches = [...m.branches.values()]
-      .filter(b => !discFilter || b.discipline === discFilter)
-      .sort((a, b) => a.discipline.localeCompare(b.discipline) || a.branch.localeCompare(b.branch, 'zh-CN'));
-    let totalShown = 0;
-    const html = branches.map(b => {
-      const nodes = b.nodes.filter(n => !state.tier || n.tier === state.tier);
-      if (!nodes.length) return '';
-      totalShown += nodes.length;
-      const open = nodes.some(n => n.key === state.selectedKey) || branches.length <= 15;
-      return `<details ${open ? 'open' : ''} style="margin:2px 0">
-        <summary class="branch-hdr" style="cursor:pointer;list-style:none"><b>${esc(DISCIPLINES[b.discipline])} · ${esc(b.branch)}</b><span>${nodes.length}</span></summary>
-        <div>${nodes.map(n => `
-          <button class="result-item${n.key === state.selectedKey ? ' active' : ''}" data-select="${esc(n.key)}" style="padding:9px 10px">
-            <h3 style="font-size:13px">${esc(n.name)}</h3>
-            <div class="result-path">${esc(TIERS[n.tier] || n.tier)} · ${esc(n.name_en || '')}</div>
-          </button>`).join('')}</div>
-      </details>`;
-    }).join('');
-    $('result-count').textContent = `${branches.length} 分支 · ${totalShown} 概念`;
-    listEl.innerHTML = html || `<div style="padding:24px 12px;color:var(--muted);text-align:center;font-size:12.5px">该筛选条件下无匹配分支。</div>`;
   }
-  listEl.querySelectorAll('[data-select]').forEach(btn => {
-    btn.onclick = () => selectNode(btn.dataset.select);
-  });
+  $('zoom-crumb').innerHTML = parts.join('');
 }
 
 function renderGraph() {
@@ -118,8 +113,10 @@ function renderGraph() {
     strength: state.strength,
     maxNodes: 42,
   });
+  const hardCnt = sub.edges.filter(e => e.strength === 'hard').length;
+  const recCnt = sub.edges.length - hardCnt;
   const bridges = sub.edges.filter(e => e.scope === 'cross_discipline_bridge').length;
-  $('graph-status').textContent = `${sub.nodes.length} 概念 · ${sub.edges.length} 条先修边${bridges ? `（含 ${bridges} 条跨科桥）` : ''}${sub.truncated ? ' · 已按近邻截断' : ''}`;
+  $('graph-status').textContent = `${sub.nodes.length} 概念 · ${hardCnt} 强先修 + ${recCnt} 推荐${bridges ? `（含 ${bridges} 跨科桥）` : ''}`;
   state.network.render(sub);
 }
 
@@ -127,9 +124,8 @@ async function renderTextbookDirectory() {
   const m = state.model;
   const stage = $('textbook-stage');
   const focus = m.byKey.get(state.selectedKey);
-  const disc = state.discipline || (focus ? focus.discipline : state.tbDisc) || 'mathematics';
-  state.tbDisc = disc;
-  stage.innerHTML = `<div style="padding:20px;color:var(--muted)">正在加载 ${esc(DISCIPLINES[disc] || disc)} 经典教材与概念映射…</div>`;
+  const disc = focus ? focus.discipline : 'mathematics';
+  stage.innerHTML = `<div style="padding:20px;color:var(--muted)">正在加载 ${esc(DISCIPLINES[disc] || disc)} 闭集经典教材目录…</div>`;
   const shard = await m.loadDisciplineShard(disc, fetchJson);
   const books = m.textbooks.filter(t => t.discipline === disc);
   const byBranch = new Map();
@@ -140,9 +136,9 @@ async function renderTextbookDirectory() {
   const bookConcepts = shard.bookConcepts || {};
   const discOpts = Object.entries(DISCIPLINES).map(([k, v]) => `<option value="${k}" ${k === disc ? 'selected' : ''}>${v}</option>`).join('');
   stage.innerHTML = `
-    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fafcfb">
-      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典教材目录（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">仅作为主题导读（canonical_reference），不伪造原书页码或定理号</div></div>
-      <select id="tb-disc-select" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px">${discOpts}</select>
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#faf9f5">
+      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典参考教材（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">仅作为主题导读（<code>canonical_reference</code>），零伪造页码或定理号</div></div>
+      <select id="tb-disc-select" class="mini-select">${discOpts}</select>
     </div>
     <div style="padding:14px 18px;overflow-y:auto;height:calc(100% - 66px)">
       ${[...byBranch.entries()].map(([br, list]) => `
@@ -153,24 +149,25 @@ async function renderTextbookDirectory() {
             return `<div class="tb-item">
               <strong>${esc(b.title)}</strong>
               <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')} · <code>${esc(b.work_id)}</code></div>
-              ${cIds.length ? `<div class="tb-concepts">${cIds.slice(0, 18).map(id => {
+              ${cIds.length ? `<div class="tb-concepts">${cIds.slice(0, 16).map(id => {
                 const cn = m.nodes[id];
                 return cn ? `<button data-jump-node="${esc(cn.key)}">${esc(cn.name)}</button>` : '';
-              }).join('')}${cIds.length > 18 ? `<span class="pill">+${cIds.length - 18} 个概念</span>` : ''}</div>` : ''}
+              }).join('')}${cIds.length > 16 ? `<span class="pill">+${cIds.length - 16} 个概念</span>` : ''}</div>` : ''}
             </div>`;
           }).join('')}
         </div>`).join('')}
     </div>`;
   $('tb-disc-select').onchange = e => {
-    state.discipline = e.target.value;
-    $('discipline').value = state.discipline;
-    renderSidebar();
-    renderTextbookDirectory();
+    const first = m.nodes.find(n => n.discipline === e.target.value);
+    if (first) {
+      state.selectedKey = first.key;
+      renderTextbookDirectory();
+    }
   };
   stage.querySelectorAll('[data-jump-node]').forEach(btn => {
     btn.onclick = () => {
       switchCenterMode('network');
-      selectNode(btn.dataset.jumpNode);
+      navigate(`#/concept/${encodeURIComponent(btn.dataset.jumpNode)}`);
     };
   });
 }
@@ -179,70 +176,64 @@ async function renderDetail() {
   const m = state.model;
   const n = m.byKey.get(state.selectedKey);
   if (!n) return;
+  const tierLabel = n.tier === 'research_bridge' ? '研究衔接' : (TIERS[n.tier] || n.tier);
   $('detail-heading').innerHTML = `
     <div class="eyebrow">${esc(DISCIPLINES[n.discipline] || n.discipline)} · ${esc(n.branch)}</div>
     <h2 style="font-size:19px;margin:5px 0 3px;line-height:1.35">${esc(n.name)}</h2>
     ${n.name_en ? `<div style="font-size:12px;color:var(--muted)">${esc(n.name_en)}</div>` : ''}
     <div class="pill-row">
-      <span class="pill teal">${esc(TIERS[n.tier] || n.tier)}</span>
-      <span class="pill">强先修入 ${n.hard_in} / 出 ${n.hard_out}</span>
-      <span class="pill blue">${esc(n.key)}</span>
+      <span class="pill teal">${esc(tierLabel)}</span>
+      <span class="pill">强先修 入 ${n.hard_in} / 出 ${n.hard_out}</span>
+      <span class="pill blue" title="自动结构与多模型一致性校验，尚未进行人工专家签审">automated_reviewed · human_verified: 0</span>
     </div>`;
 
   const content = $('detail-content');
-  content.innerHTML = `<div style="padding:18px 0;color:var(--muted);font-size:12.5px">加载详情…</div>`;
+  content.innerHTML = `<div style="padding:18px 0;color:var(--muted);font-size:12.5px">加载要点与方法适用边界…</div>`;
   const shard = await m.loadDisciplineShard(n.discipline, fetchJson);
   const res = shard.views[n.id] || { keypoints: [], learning_objectives: [], scope_distinction: '', merged_from_names_zh: [], taxonomy_refs: [] };
 
   if (state.detailTab === 'keypoints') {
     const kps = res.keypoints || [];
-    if (!kps.length) {
-      content.innerHTML = `<div style="padding:16px 0;color:var(--muted)">暂无要点记录。</div>`;
-      return;
-    }
-    content.innerHTML = kps.map(kp => `
+    content.innerHTML = kps.length ? kps.map(kp => `
       <article class="kp-card">
         <div class="pill-row" style="margin:0 0 4px">
           <span class="pill teal">${esc(KP_KINDS[kp.kind] || kp.kind || '核心要点')}</span>
-          <span class="pill">automated_reviewed</span>
+          <span class="pill">canonical_reference</span>
         </div>
         <h4>${esc(kp.title)}</h4>
-        <div class="kp-body">${esc(kp.body)}</div>
-        ${(kp.applicability_conditions || []).length ? `<div class="kp-meta-box cond"><b>适用条件与边界假设</b>${[...(kp.applicability_conditions || []), ...(kp.boundary_assumptions || [])].map(x => `• ${esc(x)}`).join('<br>')}</div>` : ''}
-        ${kp.pitfall ? `<div class="kp-meta-box pitfall"><b>常见误区（Pitfall）</b>${esc(kp.pitfall)}</div>` : ''}
-        ${kp.counterexample_or_nonexample ? `<div class="kp-meta-box cex"><b>反例 / 非例</b>${esc(kp.counterexample_or_nonexample)}</div>` : ''}
-      </article>`).join('');
+        <div class="kp-body math-text">${esc(kp.body)}</div>
+        ${(kp.applicability_conditions || []).length || (kp.boundary_assumptions || []).length ? `<div class="kp-meta-box cond"><b>适用条件与边界假设（When It Applies）</b>${[...(kp.applicability_conditions || []), ...(kp.boundary_assumptions || [])].map(x => `• ${esc(x)}`).join('<br>')}</div>` : ''}
+        ${kp.pitfall ? `<div class="kp-meta-box pitfall"><b>常见误区（Common Pitfall）</b>${esc(kp.pitfall)}</div>` : ''}
+        ${kp.counterexample_or_nonexample ? `<div class="kp-meta-box cex"><b>具体反例 / 非例（Counterexample）</b>${esc(kp.counterexample_or_nonexample)}</div>` : ''}
+      </article>`).join('') : `<div style="padding:16px 0;color:var(--muted)">暂无要点记录。</div>`;
   } else if (state.detailTab === 'prereqs') {
     const pres = m.prereqsOf.get(n.id) || [];
+    const hardPres = pres.filter(e => e.strength === 'hard');
+    const recPres = pres.filter(e => e.strength !== 'hard');
     const succs = m.succsOf.get(n.id) || [];
     const objs = res.learning_objectives || [];
     const merged = res.merged_from_names_zh || [];
+    const fmtBtn = (e, dir) => {
+      const peer = m.nodes[dir === 'from' ? e.from : e.to];
+      return `<button class="rel-btn" data-jump="${esc(peer.key)}">
+        <strong>${esc(peer.name)} <span class="pill ${e.scope === 'cross_discipline_bridge' ? 'bridge' : (e.strength === 'hard' ? 'teal' : '')}" style="margin-left:4px">${e.scope === 'cross_discipline_bridge' ? `跨科桥 · ${DISCIPLINES[peer.discipline]}` : (e.strength === 'hard' ? '强先修' : '推荐')}</span></strong>
+        ${e.rationale ? `<small>${esc(e.rationale)}</small>` : ''}
+      </button>`;
+    };
     content.innerHTML = `
       ${objs.length ? `<h3 style="font-size:13px;margin:4px 0 8px;color:var(--teal-dark)">学习目标（${objs.length}）</h3>
         <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.65;color:#2c4843">${objs.map(o => `<li style="margin:4px 0">${esc(o)}</li>`).join('')}</ul>` : ''}
       ${res.scope_distinction ? `<div class="kp-meta-box cond" style="margin-bottom:14px"><b>跨学科视角区分</b>${esc(res.scope_distinction)}</div>` : ''}
-      <h3 style="font-size:13px;margin:8px 0 6px;color:var(--teal-dark)">先修前置概念（${pres.length}）</h3>
-      <div class="rel-list">${pres.length ? pres.map(e => {
-        const src = m.nodes[e.from];
-        return `<button class="rel-btn" data-jump="${esc(src.key)}">
-          <strong>${esc(src.name)} <span class="pill ${e.scope === 'cross_discipline_bridge' ? 'bridge' : 'teal'}" style="margin-left:4px">${e.scope === 'cross_discipline_bridge' ? '跨科桥 · ' + DISCIPLINES[src.discipline] : (e.strength === 'hard' ? '强先修' : '推荐')}</span></strong>
-          ${e.rationale ? `<small>${esc(e.rationale)}</small>` : ''}
-        </button>`;
-      }).join('') : `<div style="font-size:12px;color:var(--muted)">该概念为入门根节点，无前置强依赖。</div>`}</div>
+      <h3 style="font-size:13px;margin:8px 0 6px;color:var(--teal-dark)">强先修依赖（Hard DAG · ${hardPres.length}）</h3>
+      <div class="rel-list">${hardPres.length ? hardPres.map(e => fmtBtn(e, 'from')).join('') : `<div style="font-size:12px;color:var(--muted)">入门根节点，无强前置阻塞。</div>`}</div>
+      ${recPres.length ? `<h3 style="font-size:13px;margin:8px 0 6px;color:#9d4e1f">推荐关联前置（非强阻塞 · ${recPres.length}）</h3><div class="rel-list">${recPres.map(e => fmtBtn(e, 'from')).join('')}</div>` : ''}
       <h3 style="font-size:13px;margin:8px 0 6px;color:var(--teal-dark)">后继延伸概念（${succs.length}）</h3>
-      <div class="rel-list">${succs.length ? succs.map(e => {
-        const dst = m.nodes[e.to];
-        return `<button class="rel-btn" data-jump="${esc(dst.key)}">
-          <strong>${esc(dst.name)} <span class="pill ${e.scope === 'cross_discipline_bridge' ? 'bridge' : ''}" style="margin-left:4px">${e.scope === 'cross_discipline_bridge' ? '跨科桥 · ' + DISCIPLINES[dst.discipline] : (e.strength === 'hard' ? '强先修' : '推荐')}</span></strong>
-          ${e.rationale ? `<small>${esc(e.rationale)}</small>` : ''}
-        </button>`;
-      }).join('') : `<div style="font-size:12px;color:var(--muted)">暂无后继延伸概念。</div>`}</div>
-      ${merged.length ? `<div class="kp-meta-box cex"><b>已无损归并同义碎片</b>${merged.map(esc).join(' · ')}</div>` : ''}`;
+      <div class="rel-list">${succs.length ? succs.map(e => fmtBtn(e, 'to')).join('') : `<div style="font-size:12px;color:var(--muted)">暂无后继延伸概念。</div>`}</div>
+      ${merged.length ? `<div class="kp-meta-box cex"><b>已无损归并同义别名</b>${merged.map(esc).join(' · ')}</div>` : ''}`;
     content.querySelectorAll('[data-jump]').forEach(btn => {
-      btn.onclick = () => selectNode(btn.dataset.jump);
+      btn.onclick = () => navigate(`#/concept/${encodeURIComponent(btn.dataset.jump)}`);
     });
   } else {
-    // Classic textbooks cited across keypoints
     const refMap = new Map();
     for (const kp of (res.keypoints || [])) {
       for (const r of (kp.references || [])) {
@@ -251,30 +242,17 @@ async function renderDetail() {
         if (r.locator) refMap.get(r.work_id).add(r.locator);
       }
     }
-    if (!refMap.size) {
-      content.innerHTML = `<div style="padding:16px 0;color:var(--muted)">该概念暂未关联教材导读条目。</div>`;
-      return;
-    }
-    content.innerHTML = `
-      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference）</b>以下均为经典权威教材的主题导读指引，不伪造页码、定理编号或法条编号。</div>
+    content.innerHTML = refMap.size ? `
+      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference）</b>以下均为经典教材主题导读指引，不伪造页码、定理编号或法条编号；<code>human_verified = 0</code>。</div>
       ${[...refMap.entries()].map(([wid, locs]) => {
-        const b = m.textbookById.get(wid) || { title: wid, authors: [], edition: '', branch: '' };
+        const b = m.textbookById.get(wid) || { title: wid, authors: [], edition: '' };
         return `<div class="tb-item">
           <strong>${esc(b.title)}</strong>
           <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')}</div>
           <div style="font-size:12px;color:var(--teal-dark);margin-top:6px"><b>导读主题：</b>${[...locs].map(esc).join('；')}</div>
         </div>`;
-      }).join('')}`;
+      }).join('')}` : `<div style="padding:16px 0;color:var(--muted)">该概念暂未关联教材导读条目。</div>`;
   }
-}
-
-async function selectNode(key, { syncHash = true } = {}) {
-  if (!state.model.byKey.has(key)) return;
-  state.selectedKey = key;
-  if (syncHash) setHash('explore', key);
-  renderSidebar();
-  if (state.centerMode === 'network') renderGraph();
-  await renderDetail();
 }
 
 function switchCenterMode(mode) {
@@ -293,9 +271,9 @@ function renderPathDialog() {
   const m = state.model;
   const plan = m.learningPath(state.selectedKey, state.known);
   if (!plan.target) return;
-  $('path-title').textContent = `学习路径：${plan.target.name}`;
-  $('path-description').textContent = `沿强先修无环 DAG 共溯源 ${plan.totalAncestors} 个前置概念；勾选“已掌握”后将自动收敛其下游前置。`;
-  $('known-summary').textContent = `本地已标记掌握 ${state.known.size} 个概念 · 本路径已自动跳过 ${plan.skippedCount} 个前置`;
+  $('path-title').textContent = `补学路径：${plan.target.name}`;
+  $('path-description').textContent = `沿强先修零环 DAG 共溯源 ${plan.totalAncestors} 个强前置概念；勾选“已掌握”将自动裁剪其上游依赖。`;
+  $('known-summary').textContent = `本地已标记掌握 ${state.known.size} 个概念 · 本路径已跳过 ${plan.skippedCount} 个前置`;
   $('path-content').innerHTML = plan.steps.map((n, idx) => {
     const isTarget = n.key === plan.target.key;
     const isKnown = state.known.has(n.key);
@@ -303,7 +281,7 @@ function renderPathDialog() {
       <span class="pill ${isTarget ? 'teal' : ''}" style="min-width:28px;justify-content:center">${idx + 1}</span>
       <button style="flex:1;text-align:left" data-path-jump="${esc(n.key)}">
         <strong style="font-size:13px;color:${isTarget ? 'var(--teal-dark)' : 'var(--ink)'}">${esc(n.name)}</strong>
-        <div style="font-size:11.5px;color:var(--muted)">${esc(DISCIPLINES[n.discipline])} · ${esc(n.branch)} · ${esc(TIERS[n.tier])}</div>
+        <div style="font-size:11.5px;color:var(--muted)">${esc(DISCIPLINES[n.discipline])} · ${esc(n.branch)} · ${esc(n.tier === 'research_bridge' ? '研究衔接' : (TIERS[n.tier] || n.tier))}</div>
       </button>
       ${isTarget ? '<span class="pill teal">目标</span>' : `<label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" data-toggle-known="${esc(n.key)}" ${isKnown ? 'checked' : ''}>已掌握</label>`}
     </div>`;
@@ -319,7 +297,7 @@ function renderPathDialog() {
   $('path-content').querySelectorAll('[data-path-jump]').forEach(btn => {
     btn.onclick = () => {
       $('path-dialog').close();
-      selectNode(btn.dataset.pathJump);
+      navigate(`#/concept/${encodeURIComponent(btn.dataset.pathJump)}`);
     };
   });
 }
@@ -330,11 +308,13 @@ function renderAbout() {
   $('about-stats').innerHTML = [
     [fmt(c.disciplines), '覆盖高校核心学科'],
     [fmt(c.canonical_branches), '规范二级学科分支'],
-    [fmt(c.views_total), '教材级精修概念视图'],
-    [fmt(c.keypoints_total), '结构化教学要点'],
-    [fmt(c.hard_prerequisite_edges), '无环强先修边 (0 环)'],
-    [fmt(c.textbooks), '闭集经典参考教材'],
+    [fmt(c.views_total), '精修概念视图'],
+    [fmt(c.keypoints_total), '含边界/反例要点'],
+    [fmt(c.hard_prerequisite_edges), '零环强先修 (+302 推荐)'],
+    [fmt(c.textbooks), '闭集经典教材导读'],
   ].map(([num, lbl]) => `<div><strong>${num}</strong><span>${lbl}</span></div>`).join('');
+
+  renderHeroNetwork($('hero-network'), state.model, key => navigate(`#/concept/${encodeURIComponent(key)}`));
 
   if (dl) {
     const mb = (dl.bytes / 1024 / 1024).toFixed(2);
@@ -348,44 +328,88 @@ function renderAbout() {
   }
 }
 
-function showPage(page) {
-  state.page = page;
-  $('explorer').hidden = page !== 'explore';
-  $('about').hidden = page !== 'about';
-  $('nav-explore').classList.toggle('active', page === 'explore');
-  $('nav-about').classList.toggle('active', page === 'about');
-  if (page === 'explore' && state.centerMode === 'network') renderGraph();
+function toggleFocusMode(force) {
+  state.focusMode = force !== undefined ? force : !state.focusMode;
+  $('atlas-shell').classList.toggle('focus-mode', state.focusMode);
+  $('toggle-focus').setAttribute('aria-pressed', String(state.focusMode));
+  $('toggle-focus').classList.toggle('active', state.focusMode);
+  if (state.route.view === 'concept' && state.centerMode === 'network') {
+    setTimeout(() => state.network.fit(), 60);
+  }
+}
+
+async function applyRoute() {
+  const r = parseRoute();
+  state.route = r;
+  const isAbout = r.view === 'about';
+  $('about').hidden = !isAbout;
+  $('atlas-shell').hidden = isAbout;
+
+  $('nav-overview').classList.toggle('active', ['overview', 'discipline', 'branch'].includes(r.view));
+  $('nav-concept').classList.toggle('active', r.view === 'concept');
+  $('nav-about').classList.toggle('active', isAbout);
+
+  if (isAbout) return;
+
+  if (r.view === 'concept') {
+    const key = (r.concept && state.model.byKey.has(r.concept)) ? r.concept : (state.selectedKey || state.model.manifest.defaultKey);
+    state.selectedKey = key;
+    $('nav-concept').href = `#/concept/${encodeURIComponent(key)}`;
+    $('atlas-stage').hidden = true;
+    $('explorer').hidden = false;
+    renderSpine($('atlas-spine'), state.model, { ...r, concept: key }, navigate);
+    renderBreadcrumb();
+    if (state.centerMode === 'network') renderGraph();
+    else await renderTextbookDirectory();
+    await renderDetail();
+  } else {
+    $('explorer').hidden = true;
+    $('atlas-stage').hidden = false;
+    renderSpine($('atlas-spine'), state.model, r, navigate);
+    renderBreadcrumb();
+    if (r.view === 'discipline' && r.discipline) {
+      renderDisciplineStage($('atlas-stage'), state.model, r.discipline, state.tierFilter, navigate);
+    } else if (r.view === 'branch' && r.discipline && r.branch) {
+      renderBranchStage($('atlas-stage'), state.model, r.discipline, r.branch, state.tierFilter, navigate);
+    } else {
+      renderOverviewStage($('atlas-stage'), state.model, state.tierFilter, navigate);
+    }
+  }
 }
 
 function bindEvents() {
-  $('search').addEventListener('input', e => {
-    state.query = e.target.value;
-    state.browseMode = 'results';
-    $('browse-results').classList.add('active');
-    $('browse-tree').classList.remove('active');
-    renderSidebar();
-  });
-  $('discipline').addEventListener('change', e => {
-    state.discipline = e.target.value;
-    renderSidebar();
-    if (state.centerMode === 'textbooks') renderTextbookDirectory();
-  });
-  $('tier').addEventListener('change', e => {
-    state.tier = e.target.value;
-    renderSidebar();
-  });
-  $('browse-results').onclick = () => {
-    state.browseMode = 'results';
-    $('browse-results').classList.add('active');
-    $('browse-tree').classList.remove('active');
-    renderSidebar();
+  const inp = $('global-search');
+  const sug = $('global-suggest');
+  const paintSuggest = () => {
+    const q = inp.value.trim();
+    if (!q) { sug.hidden = true; return; }
+    const hits = state.model.search(q, { tier: state.tierFilter, limit: 10 });
+    sug.hidden = false;
+    sug.innerHTML = hits.length ? hits.map(n => `
+      <button class="suggest-row" data-pick="${esc(n.key)}">
+        <strong>${esc(n.name)}</strong>
+        <span>${esc(DISCIPLINES[n.discipline])} · ${esc(n.branch)} · ${esc(n.tier === 'research_bridge' ? '研究衔接' : (TIERS[n.tier] || n.tier))}</span>
+      </button>`).join('') : `<div class="suggest-empty">未找到匹配概念</div>`;
+    sug.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.onclick = () => {
+        sug.hidden = true;
+        inp.value = '';
+        navigate(`#/concept/${encodeURIComponent(btn.dataset.pick)}`);
+      };
+    });
   };
-  $('browse-tree').onclick = () => {
-    state.browseMode = 'tree';
-    $('browse-tree').classList.add('active');
-    $('browse-results').classList.remove('active');
-    renderSidebar();
+  inp.addEventListener('input', paintSuggest);
+  inp.addEventListener('focus', paintSuggest);
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.header-search-wrap')) sug.hidden = true;
+  });
+
+  $('tier-filter').onchange = e => {
+    state.tierFilter = e.target.value;
+    if (state.route.view !== 'concept' && state.route.view !== 'about') applyRoute();
   };
+  $('toggle-focus').onclick = () => toggleFocusMode();
+
   $('view-network').onclick = () => switchCenterMode('network');
   $('view-textbooks').onclick = () => switchCenterMode('textbooks');
   document.querySelectorAll('[data-direction]').forEach(btn => {
@@ -409,34 +433,29 @@ function bindEvents() {
     };
   });
 
-  $('open-path').onclick = () => {
-    renderPathDialog();
-    $('path-dialog').showModal();
-  };
+  $('open-path').onclick = () => { renderPathDialog(); $('path-dialog').showModal(); };
   $('close-path').onclick = () => $('path-dialog').close();
   $('clear-known').onclick = () => {
-    state.known.clear();
-    saveKnown(state.known);
-    renderPathDialog();
-    toast('已清空本地掌握标记');
+    state.known.clear(); saveKnown(state.known); renderPathDialog(); toast('已清空本地掌握标记');
   };
 
   $('copy-link').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      toast('已复制当前概念永久链接');
-    } catch {
-      toast('链接已更新至地址栏');
-    }
+    try { await navigator.clipboard.writeText(location.href); toast('已复制当前概念永久链接'); }
+    catch { toast('链接已更新至地址栏'); }
   };
   $('export-node').onclick = async () => {
     const n = state.model.byKey.get(state.selectedKey);
     if (!n) return;
     const shard = await state.model.loadDisciplineShard(n.discipline, fetchJson);
     const out = {
+      graph_version: state.model.manifest.graph_version,
+      review_status: 'automated_reviewed',
+      human_verified: state.model.manifest.governance.human_verified,
+      citation_level: state.model.manifest.governance.citation_level,
       view: n,
       details: shard.views[n.id],
-      prerequisites: (state.model.prereqsOf.get(n.id) || []).map(e => ({ from: state.model.nodes[e.from].key, strength: e.strength, scope: e.scope, rationale: e.rationale })),
+      hard_prerequisites: (state.model.prereqsOf.get(n.id) || []).filter(e => e.strength === 'hard').map(e => ({ from: state.model.nodes[e.from].key, scope: e.scope, rationale: e.rationale })),
+      recommended_prerequisites: (state.model.prereqsOf.get(n.id) || []).filter(e => e.strength !== 'hard').map(e => ({ from: state.model.nodes[e.from].key, scope: e.scope, rationale: e.rationale })),
       successors: (state.model.succsOf.get(n.id) || []).map(e => ({ to: state.model.nodes[e.to].key, strength: e.strength, scope: e.scope, rationale: e.rationale })),
     };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
@@ -448,16 +467,13 @@ function bindEvents() {
   };
 
   window.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement !== $('search')) {
-      e.preventDefault();
-      $('search').focus();
+    if (e.key === '/' && document.activeElement !== inp) {
+      e.preventDefault(); inp.focus();
+    } else if ((e.key === 'f' || e.key === 'F') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+      toggleFocusMode();
     }
   });
-  window.addEventListener('hashchange', () => {
-    const h = parseHash();
-    showPage(h.page);
-    if (h.page === 'explore' && h.key && h.key !== state.selectedKey) selectNode(h.key, { syncHash: false });
-  });
+  window.addEventListener('hashchange', () => applyRoute());
 }
 
 async function boot() {
@@ -470,26 +486,14 @@ async function boot() {
       fetchJson('data/download.json'),
     ]);
     state.model = new HigherEduGraphModel(manifest, graph, searchJson, textbooks, download);
-    state.network = new NetworkView($('network'), key => selectNode(key), $('graph-tooltip'));
-
-    // Populate discipline select
-    const discSel = $('discipline');
-    for (const d of manifest.disciplines) {
-      const opt = document.createElement('option');
-      opt.value = d;
-      opt.textContent = `${DISCIPLINES[d] || d} (${manifest.counts.views_by_discipline[d]})`;
-      discSel.append(opt);
-    }
-    $('sidebar-stat').textContent = `${fmt(manifest.counts.views_total)} concepts · ${manifest.counts.disciplines} disciplines · ${fmt(manifest.counts.keypoints_total)} keypoints`;
+    state.network = new NetworkView($('network'), key => navigate(`#/concept/${encodeURIComponent(key)}`), $('graph-tooltip'));
+    state.selectedKey = manifest.defaultKey || state.model.nodes[0].key;
+    $('header-stat').textContent = `v${manifest.graph_version} · ${fmt(manifest.counts.views_total)} 概念`;
 
     renderAbout();
     bindEvents();
-
-    const h = parseHash();
-    const initialKey = (h.key && state.model.byKey.has(h.key)) ? h.key : (manifest.defaultKey || state.model.nodes[0].key);
     $('loading').hidden = true;
-    showPage(h.page);
-    await selectNode(initialKey, { syncHash: h.page === 'explore' });
+    await applyRoute();
   } catch (err) {
     $('loading-text').textContent = `加载失败：${err.message}（请通过 HTTP 服务访问，勿直接双击 HTML）`;
   }

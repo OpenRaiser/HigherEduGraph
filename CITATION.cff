@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "HigherEduGraph: Open Ten-Discipline Higher Education Knowledge Atlas"
+message: "If you use HigherEduGraph data, CLI, MCP server, or explorer in your research, coursework, or AI agents, please cite this release."
+type: dataset
+version: "1.0.0"
+date-released: "2026-12-15"
+license: Apache-2.0
+authors:
+  - name: "HigherEduGraph Contributors"
+keywords:
+  - higher-education
+  - knowledge-graph
+  - prerequisite-dag
+  - cross-discipline
+  - method-boundaries
+  - counterexamples
+  - mcp-server
+  - agent-skills
+abstract: >-
+  HigherEduGraph v1.0.0 is an open, zero-dependency ten-discipline higher education
+  knowledge graph containing 123 canonical branches, 3,675 concept views, 11,092
+  structured keypoints with explicit applicability conditions, boundary assumptions,
+  common pitfalls, and concrete counterexamples, 4,288 acyclic hard prerequisite
+  edges (+ 302 recommended edges, including 184 cross-discipline bridges: 13 hard +
+  171 recommended), and 286 closed-set classic textbook thematic guides
+  (canonical_reference, human_verified = 0).

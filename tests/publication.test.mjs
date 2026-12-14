@@ -13,7 +13,7 @@ test('public site dist passes strict allowlist & zero-leak audit', async () => {
   const res = await verifyPublicSite(distDir);
   assert.equal(res.ok, true);
   assert.equal(res.version, '1.0.0');
-  assert.equal(res.files, 32);
+  assert.equal(res.files, 34);
 });
 
 test('source tar.gz archive matches SHA-256 and contains only clean public release files', async () => {
