@@ -2,6 +2,7 @@ import { HigherEduGraphModel, DISCIPLINES, TIERS, KP_KINDS } from './model.mjs';
 import { NetworkView } from './network.mjs';
 import { renderSpine, renderOverviewStage, renderDisciplineStage, renderBranchStage } from './overview.mjs';
 import { renderHeroNetwork } from './hero.mjs';
+import { formatMathText } from './core/math-format.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -200,11 +201,11 @@ async function renderDetail() {
           <span class="pill teal">${esc(KP_KINDS[kp.kind] || kp.kind || '核心要点')}</span>
           <span class="pill">canonical_reference</span>
         </div>
-        <h4>${esc(kp.title)}</h4>
-        <div class="kp-body math-text">${esc(kp.body)}</div>
-        ${(kp.applicability_conditions || []).length || (kp.boundary_assumptions || []).length ? `<div class="kp-meta-box cond"><b>适用条件与边界假设（When It Applies）</b>${[...(kp.applicability_conditions || []), ...(kp.boundary_assumptions || [])].map(x => `• ${esc(x)}`).join('<br>')}</div>` : ''}
-        ${kp.pitfall ? `<div class="kp-meta-box pitfall"><b>常见误区（Common Pitfall）</b>${esc(kp.pitfall)}</div>` : ''}
-        ${kp.counterexample_or_nonexample ? `<div class="kp-meta-box cex"><b>具体反例 / 非例（Counterexample）</b>${esc(kp.counterexample_or_nonexample)}</div>` : ''}
+        <h4 class="math-text">${formatMathText(kp.title)}</h4>
+        <div class="kp-body math-text">${formatMathText(kp.body)}</div>
+        ${(kp.applicability_conditions || []).length || (kp.boundary_assumptions || []).length ? `<div class="kp-meta-box cond math-text"><b>适用条件与边界假设（When It Applies）</b>${[...(kp.applicability_conditions || []), ...(kp.boundary_assumptions || [])].map(x => `• ${formatMathText(x)}`).join('<br>')}</div>` : ''}
+        ${kp.pitfall ? `<div class="kp-meta-box pitfall math-text"><b>常见误区（Common Pitfall）</b>${formatMathText(kp.pitfall)}</div>` : ''}
+        ${kp.counterexample_or_nonexample ? `<div class="kp-meta-box cex math-text"><b>具体反例 / 非例（Counterexample）</b>${formatMathText(kp.counterexample_or_nonexample)}</div>` : ''}
       </article>`).join('') : `<div style="padding:16px 0;color:var(--muted)">暂无要点记录。</div>`;
   } else if (state.detailTab === 'prereqs') {
     const pres = m.prereqsOf.get(n.id) || [];
