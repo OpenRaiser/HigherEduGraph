@@ -218,3 +218,99 @@ body{background:#faf9f5;color:#17252b}
   .bridge-grid{grid-template-columns:1fr}
   .atlas-stage{padding:16px 14px 32px}
 }
+
+/* ======================== MATH TYPOGRAPHY ENGINE ======================== */
+.math-text{font-family:"STIX Two Text","Cambria Math","DejaVu Serif","DejaVu Sans","Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.82}
+.m-sup,.m-sub{font-size:.76em;line-height:0;position:relative;vertical-align:baseline;font-family:"DejaVu Sans",Inter,sans-serif;white-space:nowrap}
+.m-sup{top:-.44em}
+.m-sub{bottom:-.22em}
+.m-subsup{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:.95;margin:0 1px;font-size:.74em}
+.m-subsup .m-sup,.m-subsup .m-sub{position:static;top:auto;bottom:auto;font-size:1em;line-height:1.05}
+.m-bigop{display:inline-flex;align-items:center;vertical-align:-.18em;margin:0 2px}
+.m-bigop .m-op{font-size:1.38em;line-height:1;font-family:"DejaVu Serif","Cambria Math","DejaVu Sans",serif;color:#173d38}
+.m-op-solo{font-size:1.22em;vertical-align:-.06em;margin-right:1px;color:#173d38}
+.m-bigop .m-lims{display:inline-flex;flex-direction:column;justify-content:space-between;margin-left:1px;line-height:1;font-size:.7em;color:#274a44}
+.m-bigop .m-limsup{min-height:.85em}
+.m-bigop .m-limsub{min-height:.85em}
+.m-limop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 2px}
+.m-limop .m-opname{font-size:.95em;font-weight:600;color:#173d38}
+.m-limop .m-limsub{font-size:.68em;color:#3d5c56;margin-top:1px}
+.m-hat,.m-bar,.m-tilde{position:relative;display:inline-block;padding-top:.06em;margin:0 .5px}
+.m-hat::after{content:"^";position:absolute;left:52%;top:-.22em;transform:translateX(-50%) scaleX(1.1);font-size:.78em;line-height:1;font-weight:700;color:#173d38}
+.m-bar::after{content:"";position:absolute;left:8%;right:8%;top:.08em;height:1.25px;background:#173d38}
+.m-tilde::after{content:"~";position:absolute;left:50%;top:-.22em;transform:translateX(-50%);font-size:.78em;line-height:1;font-weight:700;color:#173d38}
+
+/* ======================== INTERACTIVE CONSTELLATION & BRANCH MAP ======================== */
+.atlas-hero-bar{padding:15px 22px}
+.constellation-panel{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;background:#fff;border:1px solid #e1e8e3;border-radius:14px;padding:14px 18px;box-shadow:0 6px 22px rgba(23,37,43,.04)}
+.constellation-left{display:flex;flex-direction:column;min-width:0}
+.constellation-svg-host{flex:1;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(circle at 50% 42%,#f8fbf9 0%,#ffffff 72%);border:1px solid #eaf0ec;border-radius:11px;padding:10px 6px 6px;min-height:320px}
+.constellation-svg{width:100%;max-width:520px;height:auto}
+.cc-big{font-size:28px;font-weight:800;fill:#17252b;font-variant-numeric:tabular-nums}
+.cc-sub{font-size:11px;font-weight:650;fill:#4d6b64}
+.cc-tiny{font-size:9.5px;fill:#829790}
+.c-ribbon{transition:stroke-opacity .2s,stroke-width .2s}
+.c-slice{cursor:pointer;transition:opacity .2s}
+.c-slice.is-dim{opacity:.38}
+.c-slice.is-active .c-arc-path{stroke-width:19;filter:drop-shadow(0 3px 8px rgba(23,37,43,.22))}
+.c-label{font-size:12px;font-weight:700;fill:#17252b}
+.c-label-sub{font-size:9.8px;fill:#708680}
+.tier-legend-inline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:#5f746e}
+.tier-legend-inline span{display:inline-flex;align-items:center;gap:5px}
+.tier-legend-inline i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.constellation-readout{background:#fafbf9;border:1px solid #e5ece7;border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:13px;justify-content:space-between}
+.ro-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #e7eee9}
+.ro-head>div{display:flex;align-items:center;gap:8px}
+.ro-dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.ro-head strong{font-size:17px;color:#17252b}
+.ro-head small{font-size:11.5px;color:#728680}
+.ro-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ro-metrics>div{background:#fff;border:1px solid #e4ece7;border-radius:8px;padding:9px 11px}
+.ro-metrics b{display:block;font-size:20px;color:#1f554e;font-variant-numeric:tabular-nums}
+.ro-metrics span{display:block;font-size:10.8px;color:#687d77;margin-top:2px;line-height:1.35}
+.ro-section{display:flex;flex-direction:column;gap:6px}
+.ro-label{font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#6f837d;text-transform:uppercase}
+.ro-flows{display:flex;flex-wrap:wrap;gap:5px}
+.ro-flow-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid #dbe5df;font-size:11.5px;color:#24403b;transition:background .12s,border-color .12s}
+.ro-flow-pill:hover{background:#e7f2ee;border-color:#286b62}
+.ro-flow-pill b{font-size:11px;color:#1f554e}
+.ro-samples{display:flex;flex-direction:column;gap:6px}
+.ro-sample-btn{text-align:left;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #e3ebe6;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,background .15s}
+.ro-sample-btn:hover{border-color:#286b62;background:#f2f8f6}
+.ro-sample-btn strong{font-size:12px;color:#17252b;line-height:1.35}
+.ro-sample-btn small{font-size:10.5px;color:#728680}
+
+.tier-mini-bar{display:flex;height:5px;border-radius:999px;overflow:hidden;background:#e4ece7;gap:1px}
+.tier-mini-bar span{display:block;height:100%}
+
+.branch-map-host{background:radial-gradient(#dce6e0 .7px,transparent .7px),#fbfcfa;background-size:18px 18px;border:1px solid #e5ece7;border-radius:10px;padding:10px;overflow-x:auto}
+.branch-map-svg{width:100%;min-width:740px;height:auto}
+.bm-col-hdr{font-size:11px;font-weight:700;fill:#708680;letter-spacing:.6px}
+.bm-node{cursor:pointer;transition:opacity .18s}
+.bm-node.is-dim{opacity:.26}
+.bm-node.is-active .bm-rect,.bm-node:hover .bm-rect{stroke:#286b62;stroke-width:2;filter:drop-shadow(0 4px 10px rgba(29,89,81,.16))}
+.bm-title{font-size:12.5px;font-weight:650;fill:#17252b}
+.bm-cnt{font-size:10.5px;font-weight:700}
+.bm-edge{transition:stroke-opacity .18s,stroke .18s}
+
+/* ======================== LAYERED CARD-FLOW CONCEPT DAG ======================== */
+.dag-col-label{font-size:11px;font-weight:700;fill:#7d928a;letter-spacing:.5px}
+.dag-edge{fill:none;stroke:#4c8074;stroke-width:1.75;opacity:.76;transition:opacity .15s,stroke-width .15s}
+.dag-edge.recommended{stroke:#9ab0a7;stroke-dasharray:5 4;stroke-width:1.4;opacity:.7}
+.dag-edge.bridge-edge{stroke:#c46c3a;stroke-width:1.95;opacity:.85}
+.dag-edge.is-dim{opacity:.12}
+.dag-edge.is-hi,.dag-edge.is-hover{opacity:1;stroke-width:2.6}
+.dag-edge-hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.dag-node{cursor:pointer;transition:opacity .15s}
+.dag-node.is-dim{opacity:.24}
+.dag-node:hover .dag-card-bg,.dag-node.is-hi .dag-card-bg{stroke:#1d5951;stroke-width:2.1}
+.dag-title-focus{font-size:13.5px;font-weight:700;fill:#ffffff}
+.dag-sub-focus{font-size:10px;fill:#c2e7dd}
+.dag-title{font-size:12px;font-weight:650;fill:#17252b}
+.dag-sub{font-size:9.8px;fill:#6e837c}
+.dag-bridge-badge{font-size:9.2px;font-weight:700;fill:#a54d1b}
+
+@media(max-width:1180px){
+  .constellation-panel{grid-template-columns:1fr}
+}

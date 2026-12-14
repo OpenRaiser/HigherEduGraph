@@ -1,4 +1,5 @@
 import { DISCIPLINES, TIERS, TIER_ORDER } from './model.mjs';
+import { renderDisciplineConstellation, renderBranchMap, TIER_COLORS } from './viz.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n || 0).toLocaleString('en-US');
@@ -65,12 +66,23 @@ export function renderSpine(container, model, route, onNavigate) {
   });
 }
 
+function tierBarHtml(model, discipline) {
+  const nodes = model.nodes.filter(n => n.discipline === discipline);
+  const total = Math.max(nodes.length, 1);
+  return `<div class="tier-mini-bar" title="四学术层级比例：本科入门 / 本科核心 / 研究生基础 / 研究衔接">
+    ${TIER_KEYS.map(tk => {
+      const cnt = nodes.filter(n => n.tier === tk).length;
+      const pct = ((cnt / total) * 100).toFixed(1);
+      return `<span style="width:${pct}%;background:${TIER_COLORS[tk]}" title="${TIER_LABELS[tk]}: ${cnt} (${pct}%)"></span>`;
+    }).join('')}
+  </div>`;
+}
+
 export function renderOverviewStage(container, model, tierFilter, onNavigate) {
   const c = model.manifest.counts;
   const hardBridges = model.edges.filter(e => e.scope === 'cross_discipline_bridge' && e.strength === 'hard');
   const recBridges = model.edges.filter(e => e.scope === 'cross_discipline_bridge' && e.strength !== 'hard');
 
-  // Filter counts when tierFilter is active
   const countFor = d => model.nodes.filter(n => n.discipline === d && (!tierFilter || n.tier === tierFilter)).length;
 
   const clusterHtml = CLUSTERS.map(cl => {
@@ -98,6 +110,7 @@ export function renderOverviewStage(container, model, tierFilter, onNavigate) {
               </a>
               <button class="tile-enter" data-nav="#/discipline/${encodeURIComponent(d)}">下钻 →</button>
             </div>
+            ${tierBarHtml(model, d)}
             <div class="branch-chips">
               ${topBranches.map(b => `<button class="bchip" data-nav="#/branch/${encodeURIComponent(d)}/${encodeURIComponent(b.branch)}"><span>${esc(b.branch)}</span><small>${b.cnt}</small></button>`).join('')}
             </div>
@@ -105,20 +118,6 @@ export function renderOverviewStage(container, model, tierFilter, onNavigate) {
         }).join('')}
       </div>
     </section>`;
-  }).join('');
-
-  // Cross-discipline bridge showcase (all 13 hard bridges + top recommended examples)
-  const sampleBridges = [...hardBridges.slice(0, 8), ...recBridges.slice(0, 4)];
-  const bridgeCards = sampleBridges.map(e => {
-    const src = model.nodes[e.from], dst = model.nodes[e.to];
-    return `<button class="bridge-card" data-nav="#/concept/${encodeURIComponent(dst.key)}">
-      <div class="bridge-card-top">
-        <span class="pill ${e.strength === 'hard' ? 'teal' : 'bridge'}">${e.strength === 'hard' ? '强先修桥' : '推荐跨科桥'}</span>
-        <span class="bridge-route">${esc(DISCIPLINES[src.discipline])} → ${esc(DISCIPLINES[dst.discipline])}</span>
-      </div>
-      <strong>${esc(src.name)} → ${esc(dst.name)}</strong>
-      <small>${esc((e.rationale || '').slice(0, 88))}</small>
-    </button>`;
   }).join('');
 
   // 10 x 4 Academic Tier Progression Matrix
@@ -139,42 +138,56 @@ export function renderOverviewStage(container, model, tierFilter, onNavigate) {
       <div class="atlas-hero-bar">
         <div>
           <div class="eyebrow">UNIFIED HIGHER EDUCATION ATLAS · v${esc(model.manifest.graph_version)}</div>
-          <h1>全十学科知识全景与跨学科先修脉络</h1>
-          <p>点击任意学科群、123 个规范分支或下方跨科桥进入详情；所有 11,092 条要点均附适用条件、边界假设、常见误区与反例（<code>human_verified = 0</code>）。</p>
+          <h1>全十学科知识全景与跨学科先修星图</h1>
+          <p>悬停下方星图任意学科，实时追踪 <strong>184 条跨科先修桥（${hardBridges.length} 强 + ${recBridges.length} 推荐）</strong>流向；点击进入学科分支脉络或概念工作台（<code>human_verified = 0</code>）。</p>
         </div>
         <div class="atlas-kpis">
           <div><strong>${fmt(c.views_total)}</strong><span>精修概念</span></div>
-          <div><strong>${fmt(c.keypoints_total)}</strong><span>结构化要点</span></div>
+          <div><strong>${fmt(c.keypoints_total)}</strong><span>边界要点</span></div>
           <div><strong>${fmt(c.hard_prerequisite_edges)}</strong><span>零环强先修</span></div>
-          <div><strong>${c.textbooks}</strong><span>闭集经典教材</span></div>
+          <div><strong>${c.textbooks}</strong><span>经典教材</span></div>
         </div>
       </div>
 
+      <!-- Interactive 10-Discipline Cross-Bridge Constellation -->
+      <section class="constellation-panel">
+        <div class="constellation-left">
+          <div class="panel-head" style="margin-bottom:6px">
+            <div><div class="eyebrow">INTERACTIVE CROSS-DISCIPLINE CONSTELLATION</div><h2>十学科跨科先修流向星图</h2></div>
+            <div class="tier-legend-inline">
+              <span><i style="background:#c46c3a"></i>强先修跨科桥 (13)</span>
+              <span><i style="background:#5b8a80"></i>推荐跨科桥 (171)</span>
+            </div>
+          </div>
+          <div id="constellation-svg-host" class="constellation-svg-host"></div>
+        </div>
+        <aside id="constellation-readout" class="constellation-readout"></aside>
+      </section>
+
       <div class="atlas-clusters">${clusterHtml}</div>
 
-      <div class="atlas-lower-grid">
-        <section class="atlas-panel">
-          <div class="panel-head">
-            <div><div class="eyebrow">CROSS-DISCIPLINE BRIDGES</div><h2>跨学科先修桥（184 条：${hardBridges.length} 强先修 + ${recBridges.length} 推荐）</h2></div>
-            <span class="dim">点击任意桥边跳转目标概念查看完整依据</span>
+      <section class="atlas-panel">
+        <div class="panel-head">
+          <div><div class="eyebrow">ACADEMIC TIER MATRIX</div><h2>十学科 × 四学术层级分布</h2></div>
+          <div class="tier-legend-inline">
+            ${TIER_KEYS.map(tk => `<span><i style="background:${TIER_COLORS[tk]}"></i>${TIER_LABELS[tk]}</span>`).join('')}
           </div>
-          <div class="bridge-grid">${bridgeCards}</div>
-        </section>
-
-        <section class="atlas-panel">
-          <div class="panel-head">
-            <div><div class="eyebrow">ACADEMIC TIER MATRIX</div><h2>十学科 × 四学术层级分布</h2></div>
-            <span class="dim">点击任意格按学科与层级筛选</span>
-          </div>
-          <div class="matrix-wrap">
-            <table class="tier-matrix">
-              <thead><tr><th>学科</th>${TIER_KEYS.map(t => `<th>${TIER_LABELS[t]}</th>`).join('')}<th>合计</th></tr></thead>
-              <tbody>${matrixRows}</tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+        </div>
+        <div class="matrix-wrap">
+          <table class="tier-matrix">
+            <thead><tr><th>学科</th>${TIER_KEYS.map(t => `<th>${TIER_LABELS[t]}</th>`).join('')}<th>合计</th></tr></thead>
+            <tbody>${matrixRows}</tbody>
+          </table>
+        </div>
+      </section>
     </div>`;
+
+  renderDisciplineConstellation(
+    container.querySelector('#constellation-svg-host'),
+    container.querySelector('#constellation-readout'),
+    model,
+    onNavigate,
+  );
 
   container.querySelectorAll('[data-nav]').forEach(el => {
     el.onclick = ev => { ev.preventDefault(); onNavigate(el.dataset.nav); };
@@ -208,6 +221,17 @@ export function renderDisciplineStage(container, model, discipline, tierFilter, 
         </div>
       </div>
 
+      <!-- Interactive Branch-to-Branch Curriculum Dependency Map -->
+      <section class="atlas-panel">
+        <div class="panel-head" style="margin-bottom:10px">
+          <div><div class="eyebrow">BRANCH CURRICULUM FLOW</div><h2>学科内分支先修依赖脉络（悬停高亮上下游，点击下钻）</h2></div>
+          <div class="tier-legend-inline">
+            ${TIER_KEYS.map(tk => `<span><i style="background:${TIER_COLORS[tk]}"></i>${TIER_LABELS[tk]}</span>`).join('')}
+          </div>
+        </div>
+        <div id="branch-map-host" class="branch-map-host"></div>
+      </section>
+
       <div class="branch-cards-grid">
         ${branches.map(b => {
           const filtered = b.nodes.filter(n => !tierFilter || n.tier === tierFilter);
@@ -227,6 +251,8 @@ export function renderDisciplineStage(container, model, discipline, tierFilter, 
         }).join('')}
       </div>
     </div>`;
+
+  renderBranchMap(container.querySelector('#branch-map-host'), model, discipline, tierFilter, onNavigate);
 
   container.querySelectorAll('[data-nav]').forEach(el => {
     el.onclick = ev => { ev.preventDefault(); onNavigate(el.dataset.nav); };
