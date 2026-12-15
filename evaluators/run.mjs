@@ -83,14 +83,32 @@ export async function runSelfCheck() {
     assert.equal(r3.found, false);
   });
 
-  // 6. Cross-discipline bridge exact count invariant (13 hard + 171 recommended = 184)
+  // 6. Cross-discipline bridge exact count invariant (14 hard + 171 recommended = 185)
   check('cross_discipline_bridge_split', () => {
     const cb = eng.edges.filter(e => e.edge_scope === 'cross_discipline_bridge');
     const cbHard = cb.filter(e => e.strength === 'hard').length;
     const cbRec = cb.filter(e => e.strength === 'recommended').length;
-    assert.equal(cb.length, 184);
-    assert.equal(cbHard, 13);
+    assert.equal(cb.length, 185);
+    assert.equal(cbHard, 14);
     assert.equal(cbRec, 171);
+  });
+
+  // 7. Syllabus anchors, OER license separation, and diagnostic_question coverage
+  check('syllabus_anchors_and_oer_integrity', () => {
+    assert.ok(eng.anchors.length >= 20);
+    for (const a of eng.anchors) {
+      assert.ok(eng.viewById.has(a.view_id), `Anchor view missing: ${a.view_id}`);
+      assert.ok(eng.textbooks.has(a.work_id), `Anchor work missing: ${a.work_id}`);
+      assert.ok(/^https:\/\//.test(a.url), `Anchor URL must be HTTPS: ${a.url}`);
+    }
+    const oer = [...eng.textbooks.values()].filter(w => w.license_type === 'open_oer');
+    assert.ok(oer.length >= 15);
+    for (const w of oer) {
+      assert.ok(w.oer_url && /^https:\/\//.test(w.oer_url), `OER work missing URL: ${w.work_id}`);
+      assert.ok(/CC BY/i.test(w.license || ''), `OER work missing CC BY license: ${w.work_id}`);
+    }
+    const ft = eng.checkBoundaries('view.mathematics.fourier-transform');
+    assert.ok(ft.boundary_cards.some(c => c.diagnostic_question), 'Expected diagnostic_question on Fourier Transform');
   });
 
   return {

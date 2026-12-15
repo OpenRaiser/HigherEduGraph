@@ -7,7 +7,7 @@ import { InvertedIndex, search as bm25Search } from '../web/core/bm25.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 export const TIER_ORDER = {
   undergrad_intro: 0,
@@ -55,7 +55,7 @@ const readLines = async p => (await readFile(p, 'utf8')).split(/\r?\n/).filter(B
 let _cachedEngine = null;
 
 export class HigherEduGraphEngine {
-  constructor({ manifest, views, keypointsByView, edges, textbooks, aliasMap }) {
+  constructor({ manifest, views, keypointsByView, edges, textbooks, aliasMap, anchors, alignment }) {
     this.manifest = manifest;
     this.views = views;
     this.viewById = new Map(views.map(v => [v.view_id, v]));
@@ -63,6 +63,13 @@ export class HigherEduGraphEngine {
     this.edges = edges;
     this.textbooks = new Map(textbooks.map(w => [w.work_id, w]));
     this.aliasMap = aliasMap || {};
+    this.anchors = anchors || [];
+    this.anchorsByView = new Map();
+    for (const a of this.anchors) {
+      if (!this.anchorsByView.has(a.view_id)) this.anchorsByView.set(a.view_id, []);
+      this.anchorsByView.get(a.view_id).push(a);
+    }
+    this.alignment = alignment || null;
     this.prereqsOf = new Map();
     this.succsOf = new Map();
     for (const e of edges) {
@@ -89,6 +96,8 @@ export class HigherEduGraphEngine {
     const manifest = await readJson(path.join(source, 'manifest.json'));
     const tb = await readJson(path.join(source, 'textbooks_registry.json'));
     const am = await readJson(path.join(source, 'alias_map.json'));
+    const anc = await readJson(path.join(source, 'syllabus_anchors.json')).catch(() => ({ anchors: [] }));
+    const align = await readJson(path.join(source, 'catalog_alignment.json')).catch(() => null);
     const edges = await readLines(path.join(source, 'prerequisites.jsonl'));
     const views = [];
     const keypointsByView = new Map();
@@ -108,6 +117,8 @@ export class HigherEduGraphEngine {
       edges,
       textbooks: tb.works,
       aliasMap: am.legacy_to_canonical || {},
+      anchors: anc.anchors || [],
+      alignment: align,
     });
     if (repoRoot === ROOT) _cachedEngine = eng;
     return eng;
@@ -222,6 +233,7 @@ export class HigherEduGraphEngine {
       recommended_prerequisites: pres.filter(e => e.strength !== 'hard').map(e => this._fmtEdge(e, 'from')),
       hard_successors: succs.filter(e => e.strength === 'hard').map(e => this._fmtEdge(e, 'to')),
       recommended_successors: succs.filter(e => e.strength !== 'hard').map(e => this._fmtEdge(e, 'to')),
+      syllabus_anchors: this.anchorsByView.get(v.view_id) || [],
       textbooks: [...tbMap.values()],
     };
   }
@@ -481,12 +493,18 @@ export class HigherEduGraphEngine {
       boundary_assumptions: kp.boundary_assumptions || [],
       pitfall: kp.pitfall || '',
       counterexample_or_nonexample: kp.counterexample_or_nonexample || '',
-      references: (kp.references || []).map(r => ({
-        work_id: r.work_id,
-        title: this.textbooks.get(r.work_id)?.title || r.work_id,
-        locator: r.locator || '',
-        citation_level: 'canonical_reference',
-      })),
+      diagnostic_question: kp.diagnostic_question || '',
+      references: (kp.references || []).map(r => {
+        const w = this.textbooks.get(r.work_id);
+        return {
+          work_id: r.work_id,
+          title: w?.title || r.work_id,
+          locator: r.locator || '',
+          citation_level: 'canonical_reference',
+          license_type: w?.license_type || 'copyright_metadata_only',
+          ...(w?.oer_url ? { oer_url: w.oer_url } : {}),
+        };
+      }),
     }));
 
     return {
@@ -497,6 +515,7 @@ export class HigherEduGraphEngine {
       concept: this._summaryView(v, 1.0),
       scope_distinction: v.scope_distinction || '',
       boundary_cards: items,
+      syllabus_anchors: this.anchorsByView.get(v.view_id) || [],
       hard_prerequisites: (this.prereqsOf.get(v.view_id) || [])
         .filter(e => e.strength === 'hard')
         .map(e => this._fmtEdge(e, 'from')),

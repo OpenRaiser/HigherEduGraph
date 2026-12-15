@@ -153,12 +153,15 @@ export function renderDisciplineConstellation(svgHost, readoutHost, model, onNav
   }
   svg.append(ribbonGroup);
 
-  // Center frosted badge rendered cleanly above ribbons
+  // Center frosted badge rendered cleanly above ribbons (dynamic counts from real edges!)
+  const totalBridges = pairs.reduce((a, p) => a + p.total, 0);
+  const totalHardB = pairs.reduce((a, p) => a + p.hard, 0);
+  const totalRecB = totalBridges - totalHardB;
   const centerG = svgEl('g', { class: 'constellation-center', style: 'pointer-events:none' });
   centerG.append(svgEl('circle', { cx, cy, r: 46, fill: '#ffffff', 'fill-opacity': '0.92', stroke: '#e1ebe6', 'stroke-width': 1.2 }));
-  centerG.append(svgEl('text', { x: cx, y: cy - 6, 'text-anchor': 'middle', class: 'cc-big' }, '184'));
+  centerG.append(svgEl('text', { x: cx, y: cy - 6, 'text-anchor': 'middle', class: 'cc-big' }, String(totalBridges)));
   centerG.append(svgEl('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', class: 'cc-sub' }, '跨学科先修桥'));
-  centerG.append(svgEl('text', { x: cx, y: cy + 26, 'text-anchor': 'middle', class: 'cc-tiny' }, '13 强 · 171 推荐'));
+  centerG.append(svgEl('text', { x: cx, y: cy + 26, 'text-anchor': 'middle', class: 'cc-tiny' }, `${totalHardB} 强 · ${totalRecB} 推荐`));
   svg.append(centerG);
 
   // Draw outer arcs + labels

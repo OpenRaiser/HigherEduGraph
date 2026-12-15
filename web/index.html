@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
   <title>HigherEduGraph — Ten-Discipline Higher Education Knowledge Atlas</title>
-  <meta name="description" content="Explore HigherEduGraph v1.0.0: 10 university disciplines, 123 canonical branches, 3,675 concept views, 11,092 keypoints with conditions/boundaries/counterexamples, 4,288 acyclic hard prerequisites + 302 recommended edges, and 286 classic textbook guides.">
+  <meta name="description" content="Explore HigherEduGraph v1.1.0: 10 university disciplines, 123 canonical branches, 3,681 concept views, 11,110 keypoints with conditions/boundaries/counterexamples, 4,297 acyclic hard prerequisites + 302 recommended edges, 327 classic &amp; OER textbook guides, and 24 verified syllabus anchors.">
   <meta name="theme-color" content="#faf9f5">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -22,13 +23,14 @@
     <div class="header-search-wrap">
       <label class="search-box compact-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-        <input id="global-search" type="search" placeholder="全局搜索 3,675 概念、分支或英文名" aria-label="全局搜索概念" autocomplete="off">
+        <input id="global-search" type="search" placeholder="全局搜索 3,681 概念、分支或英文名" aria-label="全局搜索概念" autocomplete="off">
         <kbd>/</kbd>
       </label>
       <div id="global-suggest" class="global-suggest" hidden></div>
     </div>
     <div class="header-end">
-      <span class="release-pill"><i></i><span id="header-stat">v1.0.0 · 10 学科</span></span>
+      <span class="release-pill"><i></i><span id="header-stat">v1.1.0 · 10 学科</span></span>
+      <button id="open-review" class="button secondary compact" type="button" title="本地专家复核与纠错清单">复核清单 (<span id="review-count">0</span>)</button>
       <a id="download-top" class="button quiet compact" href="#/about">下载数据 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -42,8 +44,8 @@
       <div class="zoom-bar-right">
         <select id="tier-filter" class="mini-select" aria-label="按学术层级筛选">
           <option value="">全部学术层级 (4)</option>
-          <option value="undergrad_intro">本科入门 (573)</option>
-          <option value="undergrad_core">本科核心 (2,029)</option>
+          <option value="undergrad_intro">本科入门 (577)</option>
+          <option value="undergrad_core">本科核心 (2,031)</option>
           <option value="grad_foundational">研究生基础 (811)</option>
           <option value="research_bridge">研究衔接 (262)</option>
         </select>
@@ -67,7 +69,7 @@
             </div>
             <div class="view-switch" role="tablist">
               <button id="view-network" class="active" role="tab" aria-selected="true">关系图谱</button>
-              <button id="view-textbooks" role="tab" aria-selected="false">经典教材 (286)</button>
+              <button id="view-textbooks" role="tab" aria-selected="false">经典教材与 OER (327)</button>
             </div>
           </div>
           <div id="graph-controls" class="graph-controls">
@@ -110,7 +112,7 @@
             <span class="edge-key">实线 → 强先修 (0 环) · 虚线 → 推荐关联</span>
           </div>
           <div class="graph-footer">
-            <div><span class="eyebrow">HARD-DAG LEARNING PATH</span><p>基于 4,288 条零环强先修边，为当前概念生成可行补学顺序。</p></div>
+            <div><span class="eyebrow">HARD-DAG LEARNING PATH</span><p>基于 4,297 条零环强先修边，为当前概念生成可行补学顺序。</p></div>
             <button id="open-path" class="button primary">规划补学路径 <span>↗</span></button>
           </div>
         </section>
@@ -120,11 +122,12 @@
           <div id="detail-tabs" class="detail-tabs" role="tablist">
             <button class="active" data-tab="keypoints" role="tab" aria-selected="true">边界与要点</button>
             <button data-tab="prereqs" role="tab" aria-selected="false">先修与目标</button>
-            <button data-tab="textbooks" role="tab" aria-selected="false">经典教材</button>
+            <button data-tab="textbooks" role="tab" aria-selected="false">教材与大纲</button>
           </div>
           <div id="detail-content" class="detail-content" aria-live="polite"></div>
           <div class="detail-foot">
-            <button id="copy-link" class="text-button">复制永久链接 ↗</button>
+            <button id="queue-review" class="text-button">＋ 加入复核清单</button>
+            <button id="copy-link" class="text-button">复制链接 ↗</button>
             <button id="export-node" class="text-button">导出 JSON ↓</button>
           </div>
         </aside>
@@ -139,12 +142,12 @@
         <div class="eyebrow">OPEN HIGHER EDUCATION AI INFRASTRUCTURE</div>
         <h1>HigherEduGraph<span>.</span></h1>
         <h2>十科互联，<br>方法边界与先修有迹可循。</h2>
-        <p>面向高校与研究生教学、知识检索与科学推理 Agent 的开源知识底座：覆盖 10 个学科、123 个规范分支、3,675 个概念视图、11,092 条含适用条件与反例的要点、4,288 条零环强先修边（另含 302 条推荐边）与 286 本闭集经典教材主题导读。</p>
+        <p>面向高校与研究生教学、知识检索与科学推理 Agent 的开源知识底座：覆盖 10 个学科、123 个规范分支、3,681 个概念视图、11,110 条含适用条件与反例的要点（含 140 概念区分性自检提问）、4,297 条零环强先修边（另含 302 条推荐边）、327 本经典与 CC BY 开放教材及 24 条公开大纲实证锚点。</p>
         <div class="hero-actions">
           <a href="#/overview" class="button primary">进入全层级知识全景 ↗</a>
           <a id="download-about" class="button secondary" download>下载公开数据 ↓</a>
         </div>
-        <div class="hero-annotation">4,288 零环强先修 + 302 推荐边 · 184 条跨科桥（13 强 + 171 推荐）· human_verified = 0</div>
+        <div class="hero-annotation">4,297 零环强先修 + 302 推荐边 · 185 条跨科桥（14 强 + 171 推荐）· 24 大纲锚点 · human_verified = 0</div>
       </div>
       <div class="hero-visual">
         <div id="hero-network" class="hero-network"></div>
@@ -159,26 +162,26 @@
         <div><div class="eyebrow">01 / CONNECTED ARCHITECTURE</div><h2>四层贯通的高等教育知识结构</h2></div>
         <p>显式分离强先修 DAG（0 环）与推荐关联，将每个核心概念的适用条件、边界假设、常见误区与反例结构化为机器可检索的一级字段。</p>
       </div>
-      <figure><img src="assets/figure-architecture.png" loading="lazy" alt="HigherEduGraph 四层数据结构与传统平铺大纲对比"><figcaption><strong>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication.</strong> (a) Flat syllabus lookup lists topics without validity domains or hard prerequisites. (b) HigherEduGraph v1.0.0 connects 10-discipline taxonomy, 4,288 zero-cycle hard prerequisites (plus 302 recommended edges), and 11,092 boundary/counterexample keypoints across Web Atlas, CLI, MCP, and SDKs (automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</figcaption></figure>
+      <figure><img src="assets/figure-architecture.png" loading="lazy" alt="HigherEduGraph 四层数据结构与传统平铺大纲对比"><figcaption><strong>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication.</strong> (a) Flat syllabus lookup lists topics without validity domains or hard prerequisites. (b) HigherEduGraph v1.1.0 connects 10-discipline taxonomy, 4,297 zero-cycle hard prerequisites (plus 302 recommended edges), 11,110 boundary/counterexample keypoints, 327 classic &amp; OER textbooks, and 24 verified syllabus anchors across Web Atlas, CLI, MCP, and SDKs (automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</figcaption></figure>
     </section>
 
     <section class="about-section">
       <div class="section-heading">
-        <div><div class="eyebrow">02 / DISCIPLINE LANDSCAPE &amp; BRIDGES</div><h2>十科层级分布与 184 条跨学科桥（13 强 + 171 推荐）</h2></div>
+        <div><div class="eyebrow">02 / DISCIPLINE LANDSCAPE &amp; BRIDGES</div><h2>十科层级分布与 185 条跨学科桥（14 强 + 171 推荐）</h2></div>
         <p>真实跨学科依赖自然呈现基础科学向工程、生命与制度学科的定向支撑脉络。</p>
       </div>
-      <figure><img src="assets/figure-landscape.png" loading="lazy" alt="十学科四层级分布与 184 条跨学科先修桥气泡矩阵"><figcaption><strong>Figure 2. Ten university disciplines span four academic tiers and connect through 184 directed cross-discipline bridges.</strong> (a) ConceptViews and KeyPoints stacked across Undergrad Intro, Undergrad Core, Grad Foundational, and Research Bridge tiers. (b) Directed cross-discipline prerequisite bridges (coral: includes hard bridge, 13 hard total; blue: recommended only, 171 total), with Mathematics supplying 137 of 184 bridges.</figcaption></figure>
+      <figure><img src="assets/figure-landscape.png" loading="lazy" alt="十学科四层级分布与 185 条跨学科先修桥气泡矩阵"><figcaption><strong>Figure 2. Ten university disciplines span four academic tiers and connect through 185 directed cross-discipline bridges.</strong> (a) ConceptViews and KeyPoints stacked across Undergrad Intro, Undergrad Core, Grad Foundational, and Research Bridge tiers. (b) Directed cross-discipline prerequisite bridges (coral: includes hard bridge, 14 hard total; blue: recommended only, 171 total), with Mathematics supplying 137 of 185 bridges.</figcaption></figure>
     </section>
 
     <section class="about-bottom">
       <div>
         <div class="eyebrow">OPEN &amp; HONEST GOVERNANCE</div>
         <h2>零外部依赖，支持网页、CLI、Python 与 MCP 接入</h2>
-        <p>本公开包仅包含清洗后的结构化知识图谱与浏览器/命令行工具代码，不含任何内部生产日志、爬取原始数据或私有评测缓存。所有 286 本经典教材引用严格限定为 <code>canonical_reference</code> 主题导读，零伪造页码、定理号或法条号。</p>
-        <p>全部 3,675 个概念视图与 11,092 条要点已通过自动结构审计、零环校验与多模型一致性检查；独立人工学科专家签审尚未开展（<code>human_verified = 0</code>），并在每个概念详情页与 JSON 导出中显式标注。</p>
+        <p>本公开包仅包含清洗后的结构化知识图谱与浏览器/命令行工具代码，不含任何内部生产日志、爬取原始数据或私有评测缓存。全部 327 本教材严格区分 <code>open_oer</code>（16 份 CC BY / CC BY-SA 开放教材与 arXiv 前沿讲义）与 <code>copyright_metadata_only</code>（仅作 <code>canonical_reference</code> 主题导读），并与 24 条公开大纲实证锚点（<code>syllabus_anchored</code>）分开计数，零伪造页码、定理号或法条号。</p>
+        <p>全部 3,681 个概念视图与 11,110 条要点已通过自动结构审计、零环校验与多模型一致性检查；独立人工学科专家签审尚未开展（<code>human_verified = 0</code>），并在每个概念详情页提供本地「复核清单」与一键 GitHub Issue 反馈入口。</p>
       </div>
       <div class="download-card">
-        <strong>HigherEduGraph v1.0.0 Public Release</strong>
+        <strong>HigherEduGraph v1.1.0 Public Release</strong>
         <p id="download-description"></p>
         <a id="download-card" class="button primary" download>下载完整公开包 ↓</a>
         <a href="DATA_CARD.md" target="_blank">数据卡 · DATA_CARD.md ↗</a>
@@ -188,8 +191,24 @@
       </div>
     </section>
 
-    <footer class="about-footer"><span>HigherEduGraph v1.0.0 · Open ten-discipline higher education knowledge graph</span><a href="#/overview">返回知识全景 ↗</a></footer>
+    <footer class="about-footer"><span>HigherEduGraph v1.1.0 · Open ten-discipline higher education knowledge graph</span><a href="#/overview">返回知识全景 ↗</a></footer>
   </main>
+
+  <dialog id="review-dialog">
+    <div class="dialog-header">
+      <div><div class="eyebrow">EXPERT REVIEW &amp; VERIFICATION QUEUE</div><h2>本地复核与纠错清单</h2></div>
+      <button id="close-review" class="icon-button" aria-label="关闭复核清单">×</button>
+    </div>
+    <p class="dialog-description">仅保存在当前浏览器本地（不自动上传）。学科专家与教师可逐条核验适用边界、反例或先修方向，一键导出标准 JSON 或预填 GitHub Issue 推动 <code>human_verified</code> 演进。</p>
+    <div id="review-content" class="path-content" style="margin-top:10px"></div>
+    <div class="dialog-bottom">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="export-review-json" class="button secondary compact" type="button">导出复核 JSON ↓</button>
+        <a id="open-review-issue" class="button primary compact" target="_blank" rel="noopener noreferrer">生成 GitHub Issue ↗</a>
+      </div>
+      <button id="clear-review" class="text-button" type="button">清空清单</button>
+    </div>
+  </dialog>
 
   <dialog id="path-dialog">
     <div class="dialog-header">

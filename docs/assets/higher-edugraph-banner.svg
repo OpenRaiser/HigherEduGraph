@@ -23,7 +23,7 @@
   <g transform="translate(52, 46)">
     <rect x="0" y="0" width="328" height="24" rx="12" fill="#234843" stroke="#3c776e" stroke-opacity="0.7"/>
     <circle cx="14" cy="12" r="4" fill="#7cd4be"/>
-    <text x="26" y="16" fill="#bfe7dc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">OPEN HIGHER EDUCATION KNOWLEDGE ATLAS · v1.0.0</text>
+    <text x="26" y="16" fill="#bfe7dc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">OPEN HIGHER EDUCATION KNOWLEDGE ATLAS · v1.1.0</text>
 
     <text x="0" y="78" fill="#ffffff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">HigherEduGraph</text>
     <circle cx="371" cy="70" r="6" fill="#7cd4be"/>
@@ -37,13 +37,13 @@
       <text x="12" y="18" fill="#e9f6f2">10 Disciplines</text>
 
       <rect x="126" y="0" width="128" height="28" rx="6" fill="#1e3c39" stroke="#3e746c"/>
-      <text x="138" y="18" fill="#e9f6f2">3,675 Concepts</text>
+      <text x="138" y="18" fill="#e9f6f2">3,681 Concepts</text>
 
       <rect x="262" y="0" width="142" height="28" rx="6" fill="#1e3c39" stroke="#3e746c"/>
-      <text x="274" y="18" fill="#e9f6f2">11,092 KeyPoints</text>
+      <text x="274" y="18" fill="#e9f6f2">11,110 KeyPoints</text>
 
       <rect x="412" y="0" width="166" height="28" rx="6" fill="#2c2a22" stroke="#c46c3a" stroke-opacity="0.75"/>
-      <text x="424" y="18" fill="#f6cdb4">4,288 Hard DAG (0 cycles)</text>
+      <text x="424" y="18" fill="#f6cdb4">4,297 Hard DAG (0 cycles)</text>
     </g>
   </g>
 
@@ -88,6 +88,6 @@
     </g>
 
     <!-- Footer tag -->
-    <text x="16" y="224" fill="#82a59d" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9.5">184 cross-discipline bridges (13 hard + 171 recommended) · MCP + CLI + Atlas</text>
+    <text x="16" y="224" fill="#82a59d" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9.5">185 cross-discipline bridges (14 hard + 171 recommended) · MCP + CLI + Atlas</text>
   </g>
 </svg>

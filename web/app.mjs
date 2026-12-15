@@ -9,11 +9,21 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 
 const KNOWN_KEY = 'higher_edugraph_known_v1';
+const REVIEW_KEY = 'higher_edugraph_review_v11';
 function loadKnown() {
   try { return new Set(JSON.parse(localStorage.getItem(KNOWN_KEY) || '[]')); } catch { return new Set(); }
 }
 function saveKnown(set) {
   try { localStorage.setItem(KNOWN_KEY, JSON.stringify([...set])); } catch {}
+}
+function loadReview() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function saveReview(arr) {
+  try { localStorage.setItem(REVIEW_KEY, JSON.stringify(arr)); } catch {}
 }
 
 async function fetchJson(rel) {
@@ -35,6 +45,7 @@ const state = {
   focusMode: false,
   selectedKey: '',
   known: loadKnown(),
+  reviewQueue: loadReview(),
 };
 
 let toastTimer = null;
@@ -137,8 +148,8 @@ async function renderTextbookDirectory() {
   const bookConcepts = shard.bookConcepts || {};
   const discOpts = Object.entries(DISCIPLINES).map(([k, v]) => `<option value="${k}" ${k === disc ? 'selected' : ''}>${v}</option>`).join('');
   stage.innerHTML = `
-    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#faf9f5">
-      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典参考教材（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">仅作为主题导读（<code>canonical_reference</code>），零伪造页码或定理号</div></div>
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#faf9f5;flex-wrap:wrap">
+      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典教材与 OER（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">明确区分 <code>open_oer</code>（CC BY 开放许可）与 <code>copyright_metadata_only</code>（仅 <code>canonical_reference</code> 主题导读）</div></div>
       <select id="tb-disc-select" class="mini-select">${discOpts}</select>
     </div>
     <div style="padding:14px 18px;overflow-y:auto;height:calc(100% - 66px)">
@@ -147,9 +158,16 @@ async function renderTextbookDirectory() {
           <h3>${esc(br)}（${list.length} 本）</h3>
           ${list.map(b => {
             const cIds = bookConcepts[b.work_id] || [];
+            const isOer = b.license_type === 'open_oer';
             return `<div class="tb-item">
-              <strong>${esc(b.title)}</strong>
-              <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')} · <code>${esc(b.work_id)}</code></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong>${esc(b.title)}</strong>
+                <div style="display:flex;gap:5px">
+                  <span class="pill ${isOer ? 'teal' : ''}">${isOer ? `OER · ${esc(b.license || 'CC BY')}` : '版权元数据 · canonical_reference'}</span>
+                  <span class="pill">${b.language === 'zh' ? '中文' : 'EN'}</span>
+                </div>
+              </div>
+              <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')} · <code>${esc(b.work_id)}</code>${b.oer_url ? ` · <a href="${esc(b.oer_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">开放原文 ↗</a>` : ''}</div>
               ${cIds.length ? `<div class="tb-concepts">${cIds.slice(0, 16).map(id => {
                 const cn = m.nodes[id];
                 return cn ? `<button data-jump-node="${esc(cn.key)}">${esc(cn.name)}</button>` : '';
@@ -178,6 +196,9 @@ async function renderDetail() {
   const n = m.byKey.get(state.selectedKey);
   if (!n) return;
   const tierLabel = n.tier === 'research_bridge' ? '研究衔接' : (TIERS[n.tier] || n.tier);
+  const anchors = m.anchorsByKey.get(n.key) || [];
+  const inReview = state.reviewQueue.some(item => item.view_id === n.key);
+  $('queue-review').textContent = inReview ? '✓ 已在复核清单' : '＋ 加入复核清单';
   $('detail-heading').innerHTML = `
     <div class="eyebrow">${esc(DISCIPLINES[n.discipline] || n.discipline)} · ${esc(n.branch)}</div>
     <h2 style="font-size:19px;margin:5px 0 3px;line-height:1.35">${esc(n.name)}</h2>
@@ -185,6 +206,7 @@ async function renderDetail() {
     <div class="pill-row">
       <span class="pill teal">${esc(tierLabel)}</span>
       <span class="pill">强先修 入 ${n.hard_in} / 出 ${n.hard_out}</span>
+      ${anchors.length ? `<span class="pill bridge" title="经公开高校大纲或 CC BY 开放教材实证锚定">syllabus_anchored (${anchors.length})</span>` : ''}
       <span class="pill blue" title="自动结构与多模型一致性校验，尚未进行人工专家签审">automated_reviewed · human_verified: 0</span>
     </div>`;
 
@@ -206,6 +228,7 @@ async function renderDetail() {
         ${(kp.applicability_conditions || []).length || (kp.boundary_assumptions || []).length ? `<div class="kp-meta-box cond math-text"><b>适用条件与边界假设（When It Applies）</b>${[...(kp.applicability_conditions || []), ...(kp.boundary_assumptions || [])].map(x => `• ${formatMathText(x)}`).join('<br>')}</div>` : ''}
         ${kp.pitfall ? `<div class="kp-meta-box pitfall math-text"><b>常见误区（Common Pitfall）</b>${formatMathText(kp.pitfall)}</div>` : ''}
         ${kp.counterexample_or_nonexample ? `<div class="kp-meta-box cex math-text"><b>具体反例 / 非例（Counterexample）</b>${formatMathText(kp.counterexample_or_nonexample)}</div>` : ''}
+        ${kp.diagnostic_question ? `<div class="kp-meta-box diag math-text"><b>区分性自检一问（AI Tutor Self-Check）</b>${formatMathText(kp.diagnostic_question)}</div>` : ''}
       </article>`).join('') : `<div style="padding:16px 0;color:var(--muted)">暂无要点记录。</div>`;
   } else if (state.detailTab === 'prereqs') {
     const pres = m.prereqsOf.get(n.id) || [];
@@ -243,13 +266,26 @@ async function renderDetail() {
         if (r.locator) refMap.get(r.work_id).add(r.locator);
       }
     }
-    content.innerHTML = refMap.size ? `
-      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference）</b>以下均为经典教材主题导读指引，不伪造页码、定理编号或法条编号；<code>human_verified = 0</code>。</div>
+    const anchorHtml = anchors.length ? `
+      <div class="kp-meta-box diag" style="margin-bottom:12px">
+        <b>公开大纲与 OER 实证章节锚点（syllabus_anchored · ${anchors.length}）</b>
+        ${anchors.map(a => `<div style="margin-top:6px">
+          <strong>${esc(a.institution)} · ${esc(a.course)}</strong><br>
+          <span>${esc(a.section)}</span> · <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">核验公开来源 ↗</a>
+        </div>`).join('')}
+      </div>` : '';
+    content.innerHTML = (anchorHtml || refMap.size) ? `
+      ${anchorHtml}
+      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference vs open_oer）</b>经典商业教材仅作为主题导读指引，零伪造页码、定理号或法条编号；标有 <code>OER</code> 的条目为 CC BY / CC BY-SA 开放许可资源。<code>human_verified = 0</code>。</div>
       ${[...refMap.entries()].map(([wid, locs]) => {
         const b = m.textbookById.get(wid) || { title: wid, authors: [], edition: '' };
+        const isOer = b.license_type === 'open_oer';
         return `<div class="tb-item">
-          <strong>${esc(b.title)}</strong>
-          <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <strong>${esc(b.title)}</strong>
+            <span class="pill ${isOer ? 'teal' : ''}">${isOer ? `OER · ${esc(b.license || 'CC BY')}` : 'canonical_reference'}</span>
+          </div>
+          <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')}${b.oer_url ? ` · <a href="${esc(b.oer_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">开放原文 ↗</a>` : ''}</div>
           <div style="font-size:12px;color:var(--teal-dark);margin-top:6px"><b>导读主题：</b>${[...locs].map(esc).join('；')}</div>
         </div>`;
       }).join('')}` : `<div style="padding:16px 0;color:var(--muted)">该概念暂未关联教材导读条目。</div>`;
@@ -440,6 +476,82 @@ function bindEvents() {
     state.known.clear(); saveKnown(state.known); renderPathDialog(); toast('已清空本地掌握标记');
   };
 
+  // Expert Review Queue handlers
+  const updateReviewBadge = () => { $('review-count').textContent = String(state.reviewQueue.length); };
+  const buildIssueUrl = () => {
+    const title = `[Expert Review] HigherEduGraph v${state.model.manifest.graph_version} (${state.reviewQueue.length} concept(s))`;
+    const body = state.reviewQueue.length
+      ? `### Expert Review Batch (v${state.model.manifest.graph_version})\n\n` +
+        state.reviewQueue.map((it, i) => `${i + 1}. **${it.name}** (\`${it.view_id}\` · ${it.discipline})\n   - Verdict: \`${it.verdict}\`\n   - Note: ${it.note || '(no note)'}`).join('\n')
+      : `### Expert Review Feedback (v${state.model.manifest.graph_version})\n\n- view_id:\n- Verdict:\n- Note:`;
+    return `https://github.com/OpenRaiser/HigherEduGraph/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body.slice(0, 3500))}`;
+  };
+  const renderReviewDialog = () => {
+    updateReviewBadge();
+    $('open-review-issue').href = buildIssueUrl();
+    const box = $('review-content');
+    if (!state.reviewQueue.length) {
+      box.innerHTML = `<div class="empty-state"><strong>复核清单为空</strong>在任意概念工作台右下角点击「＋ 加入复核清单」，即可收集待审校或纠错的概念并一键导出 JSON / GitHub Issue。</div>`;
+      return;
+    }
+    box.innerHTML = state.reviewQueue.map((it, idx) => `
+      <div class="review-item">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <button style="text-align:left" data-rev-jump="${esc(it.view_id)}"><strong>${esc(it.name)}</strong> <code style="font-size:10.5px;color:var(--muted)">${esc(it.view_id)}</code></button>
+          <button class="text-button" data-rev-del="${idx}">移除 ×</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:7px;align-items:center;flex-wrap:wrap">
+          <select class="mini-select" data-rev-verdict="${idx}">
+            <option value="verified_ok" ${it.verdict === 'verified_ok' ? 'selected' : ''}>核验通过 (human_verified 候选)</option>
+            <option value="boundary_fix" ${it.verdict === 'boundary_fix' ? 'selected' : ''}>适用边界/反例需修订</option>
+            <option value="prereq_fix" ${it.verdict === 'prereq_fix' ? 'selected' : ''}>先修边方向或强度待商榷</option>
+            <option value="anchor_add" ${it.verdict === 'anchor_add' ? 'selected' : ''}>补充公开大纲/OER 章节锚点</option>
+          </select>
+          <input class="review-note-input" type="text" placeholder="填写具体审校意见、反例或公开来源 URL…" value="${esc(it.note || '')}" data-rev-note="${idx}">
+        </div>
+      </div>`).join('');
+    box.querySelectorAll('[data-rev-jump]').forEach(b => {
+      b.onclick = () => { $('review-dialog').close(); navigate(`#/concept/${encodeURIComponent(b.dataset.revJump)}`); };
+    });
+    box.querySelectorAll('[data-rev-del]').forEach(b => {
+      b.onclick = () => { state.reviewQueue.splice(Number(b.dataset.revDel), 1); saveReview(state.reviewQueue); renderReviewDialog(); renderDetail(); };
+    });
+    box.querySelectorAll('[data-rev-verdict]').forEach(sel => {
+      sel.onchange = () => { state.reviewQueue[Number(sel.dataset.revVerdict)].verdict = sel.value; saveReview(state.reviewQueue); $('open-review-issue').href = buildIssueUrl(); };
+    });
+    box.querySelectorAll('[data-rev-note]').forEach(inp => {
+      inp.oninput = () => { state.reviewQueue[Number(inp.dataset.revNote)].note = inp.value; saveReview(state.reviewQueue); $('open-review-issue').href = buildIssueUrl(); };
+    });
+  };
+  updateReviewBadge();
+  $('open-review').onclick = () => { renderReviewDialog(); $('review-dialog').showModal(); };
+  $('close-review').onclick = () => $('review-dialog').close();
+  $('clear-review').onclick = () => { state.reviewQueue = []; saveReview(state.reviewQueue); renderReviewDialog(); renderDetail(); toast('已清空本地复核清单'); };
+  $('queue-review').onclick = () => {
+    const n = state.model.byKey.get(state.selectedKey);
+    if (!n) return;
+    const idx = state.reviewQueue.findIndex(x => x.view_id === n.key);
+    if (idx >= 0) {
+      state.reviewQueue.splice(idx, 1);
+      toast(`已从复核清单移除 ${n.name}`);
+    } else {
+      state.reviewQueue.push({ view_id: n.key, name: n.name, discipline: n.discipline, verdict: 'verified_ok', note: '', added_at: new Date().toISOString() });
+      toast(`已加入复核清单：${n.name}`);
+    }
+    saveReview(state.reviewQueue);
+    updateReviewBadge();
+    $('queue-review').textContent = state.reviewQueue.some(x => x.view_id === n.key) ? '✓ 已在复核清单' : '＋ 加入复核清单';
+  };
+  $('export-review-json').onclick = () => {
+    const payload = { schema: 'higher_edugraph_review_batch/1.0', graph_version: state.model.manifest.graph_version, exported_at: new Date().toISOString(), items: state.reviewQueue };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `higher-edugraph-review-v${state.model.manifest.graph_version}.json`;
+    a.click();
+    toast('已导出本地复核清单 JSON');
+  };
+
   $('copy-link').onclick = async () => {
     try { await navigator.clipboard.writeText(location.href); toast('已复制当前概念永久链接'); }
     catch { toast('链接已更新至地址栏'); }
@@ -479,14 +591,16 @@ function bindEvents() {
 
 async function boot() {
   try {
-    const [manifest, graph, searchJson, textbooks, download] = await Promise.all([
+    const [manifest, graph, searchJson, textbooks, download, anchors, alignment] = await Promise.all([
       fetchJson('data/manifest.json'),
       fetchJson('data/graph.json'),
       fetchJson('data/search.json'),
       fetchJson('data/textbooks.json'),
       fetchJson('data/download.json'),
+      fetchJson('data/anchors.json').catch(() => []),
+      fetchJson('data/alignment.json').catch(() => null),
     ]);
-    state.model = new HigherEduGraphModel(manifest, graph, searchJson, textbooks, download);
+    state.model = new HigherEduGraphModel(manifest, graph, searchJson, textbooks, download, anchors, alignment);
     state.network = new NetworkView($('network'), key => navigate(`#/concept/${encodeURIComponent(key)}`), $('graph-tooltip'));
     state.selectedKey = manifest.defaultKey || state.model.nodes[0].key;
     $('header-stat').textContent = `v${manifest.graph_version} · ${fmt(manifest.counts.views_total)} 概念`;

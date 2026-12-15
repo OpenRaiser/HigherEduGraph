@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from python.higher_edugraph import HigherEduGraph
 
-src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "data/higher-edugraph-v1.0.0.tar.gz"
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "data/higher-edugraph-v1.1.0.tar.gz"
 g = HigherEduGraph.load(src)
 print("Summary:", g.summary())
 

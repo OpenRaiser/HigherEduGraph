@@ -40,11 +40,18 @@ export const KP_KINDS = {
 };
 
 export class HigherEduGraphModel {
-  constructor(manifest, graph, searchJson, textbooks, download) {
+  constructor(manifest, graph, searchJson, textbooks, download, anchors = [], alignment = null) {
     this.manifest = manifest;
     this.download = download;
     this.textbooks = textbooks;
     this.textbookById = new Map(textbooks.map(t => [t.work_id, t]));
+    this.anchors = anchors || [];
+    this.anchorsByKey = new Map();
+    for (const a of this.anchors) {
+      if (!this.anchorsByKey.has(a.view_id)) this.anchorsByKey.set(a.view_id, []);
+      this.anchorsByKey.get(a.view_id).push(a);
+    }
+    this.alignment = alignment || null;
     this.nodes = graph.nodes.map((n, id) => ({ ...n, id }));
     this.byKey = new Map(this.nodes.map(n => [n.key, n]));
     this.searchIndex = InvertedIndex.deserialize(searchJson);

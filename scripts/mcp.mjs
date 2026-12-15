@@ -6,7 +6,7 @@
 import readline from 'node:readline';
 import { HigherEduGraphEngine } from './engine.mjs';
 
-const SERVER_INFO = { name: 'higher-edugraph', version: '1.0.0' };
+const SERVER_INFO = { name: 'higher-edugraph', version: '1.1.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [

@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="https://img.shields.io/badge/Live_Atlas-openraiser.github.io/HigherEduGraph-286b62?style=flat-square" alt="Live Interactive Atlas" /></a>
-  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/release-v1.0.0-1f554e?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/release-v1.1.0-1f554e?style=flat-square" alt="Release v1.1.0" /></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0_external-286b62?style=flat-square" alt="Zero External Dependencies" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache_2.0-315f80?style=flat-square" alt="Code Apache 2.0" /></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/data-CC_BY--SA_4.0-a85a23?style=flat-square" alt="Data CC BY-SA 4.0" /></a>
@@ -23,7 +23,7 @@
 
 ## Interactive Web Atlas Preview
 
-Explore the live **[HigherEduGraph Unified Atlas](https://openraiser.github.io/HigherEduGraph/#/overview)** online — or run `npm run serve` locally (Node.js `>= 20.11`, zero install) — to navigate from the 10-discipline cross-bridge constellation down to 123 canonical branches, 3,675 concept views, layered card-flow prerequisite DAGs, typeset formulas, and method boundary/counterexample cards.
+Explore the live **[HigherEduGraph Unified Atlas](https://openraiser.github.io/HigherEduGraph/#/overview)** online — or run `npm run serve` locally (Node.js `>= 20.11`, zero install) — to navigate from the 10-discipline cross-bridge constellation down to 123 canonical branches, 3,681 concept views, layered card-flow prerequisite DAGs, typeset formulas, method boundary/counterexample cards, AI Tutor self-check prompts, and a browser-local Expert Review Queue.
 
 <table>
   <tr>
@@ -61,15 +61,16 @@ Most university course graphs stop at topic titles. When teaching, solving advan
 <p align="center">
   <img src="web/assets/figure-architecture.png" alt="Flat topic list vs. HigherEduGraph v1.0.0 architecture" width="96%" />
   <br />
-  <sub><em>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication across Web Atlas, CLI, MCP, and SDKs (automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</em></sub>
+  <sub><em>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication across Web Atlas, CLI, MCP, and SDKs (v1.1.0; automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</em></sub>
 </p>
 
-HigherEduGraph v1.0.0 addresses this with four core design choices:
+HigherEduGraph v1.1.0 addresses this with five core design choices:
 
-1. **Method Boundaries & Counterexamples as First-Class Fields**: Every one of the `11,092` structured keypoints carries `applicability_conditions`, `boundary_assumptions`, `pitfall`, and `counterexample_or_nonexample` alongside core definitions and formulas.
-2. **Strict Separation of Hard DAG vs. Recommended Edges**: `4,288` hard prerequisites form a verified **0-cycle DAG** for topological study planning and root-gap diagnosis; `302` recommended edges remain separate so learning paths never loop or conflate mandatory foundations with optional links.
-3. **Explicit Cross-Discipline Bridges**: `184` directed cross-discipline bridges (**`13` hard + `171` recommended**) trace how foundational math and physics underpin engineering, life sciences, medicine, economics/finance, and law.
-4. **Honest Citations & Zero External Dependencies**: `286` closed-set classic textbooks serve strictly as thematic guides (`citation_level = "canonical_reference"`, zero fabricated page or theorem numbers). The entire runtime (Web Atlas, CLI, stdio MCP server, contract evaluator, Python SDK) needs **zero npm/pip installs**.
+1. **Method Boundaries, Counterexamples & AI Tutor Self-Checks**: Every one of the `11,110` structured keypoints carries `applicability_conditions`, `boundary_assumptions`, `pitfall`, and `counterexample_or_nonexample`, plus `140` flagship hub concepts with discriminative `diagnostic_question` prompts for AI tutoring.
+2. **Strict Separation of Hard DAG vs. Recommended Edges**: `4,297` hard prerequisites form a verified **0-cycle DAG** for topological study planning and root-gap diagnosis; `302` recommended edges remain separate so learning paths never loop or conflate mandatory foundations with optional links.
+3. **Explicit Cross-Discipline Bridges**: `185` directed cross-discipline bridges (**`14` hard + `171` recommended**) trace how foundational math and physics underpin engineering, life sciences, medicine, economics/finance, and law.
+4. **Tiered Evidence & Open License Separation**: `327` curated works explicitly distinguish `16` CC BY / CC BY-SA open textbooks & arXiv graduate lecture notes (`open_oer`) from commercial classics (`copyright_metadata_only` · `canonical_reference`, including `50` Chinese university classics), paired with `24` verified public course/OER section anchors (`syllabus_anchored`) and China MOE / ISCED-F catalog alignment.
+5. **Browser-Local Expert Review Queue & Zero External Dependencies**: Built-in local review queue lets domain experts audit concepts and export pre-filled GitHub Issues to advance `human_verified` cleanly. The entire runtime needs **zero npm/pip installs** and ships with strict Content-Security-Policy (CSP).
 
 ---
 
@@ -163,42 +164,42 @@ See [`docs/USE_CASES.md`](docs/USE_CASES.md) for **3 fully reproducible higher-e
 
 Run the built-in deterministic contract self-check (verifies structure, hard/recommended separation, cross-discipline bridge accounting, unknown-concept abstention, and governance metadata):
 ```bash
-npm run eval -- --self-check   # 6/6 deterministic contract checks passed
+npm run eval -- --self-check   # 7/7 deterministic contract checks passed
 npm run verify                 # build + unit/MCP/parity tests + eval + allowlist audit
 ```
 
 ---
 
-## Dataset Scale & Discipline Coverage (`v1.0.0`)
+## Dataset Scale & Discipline Coverage (`v1.1.0`)
 
 <p align="center">
-  <img src="web/assets/figure-landscape.png" alt="Ten-discipline academic tier distribution and 184 cross-discipline prerequisite bridges" width="96%" />
+  <img src="web/assets/figure-landscape.png" alt="Ten-discipline academic tier distribution and 185 cross-discipline prerequisite bridges" width="96%" />
   <br />
-  <sub><em>Figure 2. Ten university disciplines span four academic tiers and connect through 184 directed cross-discipline bridges (13 hard + 171 recommended; Mathematics supplies 137 of 184).</em></sub>
+  <sub><em>Figure 2. Ten university disciplines span four academic tiers and connect through 185 directed cross-discipline bridges (14 hard + 171 recommended; Mathematics supplies 137 of 185).</em></sub>
 </p>
 
 | Metric | Value | Notes |
 |---|---:|---|
-| Disciplines | **10** | Foundational Sciences (3), Computing & Engineering (3), Life & Medical (2), Economics/Finance & Law (2) |
+| Disciplines | **10** | Aligned with China MOE 14-Category & UNESCO ISCED-F (`catalog_alignment.json`) |
 | Canonical Branches | **123** | Normalized university/graduate subfields |
-| Concept Views | **3,675** | Across 4 tiers: `undergrad_intro` (573), `undergrad_core` (2,029), `grad_foundational` (811), `research_bridge` (262) |
-| Structured KeyPoints | **11,092** | Every keypoint includes applicability conditions, boundary assumptions, pitfall & counterexample |
-| Prerequisite Edges | **4,590** | **`4,288` hard prerequisites (verified 0 cycles)** + **`302` recommended edges** (kept strictly separate) |
-| Cross-Discipline Bridges | **184** | **`13` hard bridges** + **`171` recommended bridges** |
-| Classic Textbook Guides | **286** | Closed-set registry, `citation_level = "canonical_reference"` (zero fabricated page/theorem numbers) |
+| Concept Views | **3,681** | 4 tiers: `undergrad_intro` (577), `undergrad_core` (2,031), `grad_foundational` (811), `research_bridge` (262) |
+| Structured KeyPoints | **11,110** | All carry conditions, boundary assumptions, pitfalls & counterexamples; **140** concepts include AI Tutor `diagnostic_question` |
+| Prerequisite Edges | **4,599** | **`4,297` hard prerequisites (verified 0 cycles)** + **`302` recommended edges** (kept strictly separate) |
+| Cross-Discipline Bridges | **185** | **`14` hard bridges** + **`171` recommended bridges** |
+| Textbooks & OER Guides | **327** | **50** Chinese classics + **16** CC BY/CC BY-SA `open_oer` works (OpenStax / arXiv / Wikibooks) + **24** `syllabus_anchored` public course links |
 
 | Discipline | Branches | Concepts | KeyPoints | Textbooks |
 |---|---:|---:|---:|---:|
-| Mathematics (`mathematics`) | 15 | 479 | 1,484 | 51 |
-| Biology (`biology`) | 12 | 369 | 1,108 | 24 |
-| Medicine (`medicine`) | 12 | 366 | 1,101 | 24 |
-| Physics (`physics`) | 12 | 364 | 1,098 | 27 |
-| Law (`law`) | 12 | 359 | 1,077 | 24 |
-| Mechanical Engineering (`mechanical-engineering`) | 12 | 357 | 1,075 | 25 |
-| Electrical Engineering (`electrical-engineering`) | 12 | 352 | 1,059 | 25 |
-| Computer Science (`computer-science`) | 12 | 349 | 1,050 | 39 |
-| Economics & Finance (`economics-finance`) | 12 | 343 | 1,029 | 24 |
-| Chemistry (`chemistry`) | 12 | 337 | 1,011 | 23 |
+| Mathematics (`mathematics`) | 15 | 480 | 1,487 | 57 |
+| Biology (`biology`) | 12 | 370 | 1,111 | 29 |
+| Medicine (`medicine`) | 12 | 366 | 1,101 | 28 |
+| Physics (`physics`) | 12 | 366 | 1,104 | 33 |
+| Law (`law`) | 12 | 361 | 1,083 | 27 |
+| Mechanical Engineering (`mechanical-engineering`) | 12 | 357 | 1,075 | 31 |
+| Electrical Engineering (`electrical-engineering`) | 12 | 352 | 1,059 | 33 |
+| Computer Science (`computer-science`) | 12 | 349 | 1,050 | 32 |
+| Economics & Finance (`economics-finance`) | 12 | 343 | 1,029 | 28 |
+| Chemistry (`chemistry`) | 12 | 337 | 1,011 | 29 |
 
 ---
 
