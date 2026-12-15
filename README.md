@@ -11,8 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/release-v1.0.0-286b62?style=flat-square" alt="Release v1.0.0" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0_external-1f554e?style=flat-square" alt="Zero External Dependencies" /></a>
+  <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="https://img.shields.io/badge/Live_Atlas-openraiser.github.io/HigherEduGraph-286b62?style=flat-square" alt="Live Interactive Atlas" /></a>
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/release-v1.0.0-1f554e?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0_external-286b62?style=flat-square" alt="Zero External Dependencies" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache_2.0-315f80?style=flat-square" alt="Code Apache 2.0" /></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/data-CC_BY--SA_4.0-a85a23?style=flat-square" alt="Data CC BY-SA 4.0" /></a>
   <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/human__verified-0_(automated__reviewed)-6c7f7a?style=flat-square" alt="Governance Status" /></a>
@@ -22,30 +23,30 @@
 
 ## Interactive Web Atlas Preview
 
-Run `npm run serve` locally (Node.js `>= 20.11`, zero install) to launch the **Unified Full-Hierarchy Atlas** — navigate from the 4-cluster ten-discipline overview down to 123 canonical branches, 3,675 concept views, interactive prerequisite DAGs, cross-discipline bridges, and method boundary/counterexample cards.
+Explore the live **[HigherEduGraph Unified Atlas](https://openraiser.github.io/HigherEduGraph/#/overview)** online — or run `npm run serve` locally (Node.js `>= 20.11`, zero install) — to navigate from the 10-discipline cross-bridge constellation down to 123 canonical branches, 3,675 concept views, layered card-flow prerequisite DAGs, typeset formulas, and method boundary/counterexample cards.
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/assets/preview-atlas-overview.png" alt="Unified Ten-Discipline Atlas Overview" width="100%" /><br />
-      <strong>1. Interactive Cross-Discipline Constellation (<code>#/overview</code>)</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.png" alt="Unified Ten-Discipline Atlas Overview" width="100%" /></a><br />
+      <strong>1. <a href="https://openraiser.github.io/HigherEduGraph/#/overview">Interactive Cross-Discipline Constellation</a> (<code>#/overview</code>)</strong><br />
       <sub>10-discipline chord constellation for all 184 cross-discipline bridges (13 hard + 171 recommended), persistent 123-branch Spine, and 4-tier color bars.</sub>
     </td>
     <td width="50%">
-      <img src="docs/assets/preview-discipline-branch.png" alt="Discipline and Canonical Branch Drill-Down" width="100%" /><br />
-      <strong>2. Discipline Branch Curriculum Map (<code>#/discipline/mathematics</code>)</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.png" alt="Discipline and Canonical Branch Drill-Down" width="100%" /></a><br />
+      <strong>2. <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics">Discipline Branch Curriculum Map</a> (<code>#/discipline/mathematics</code>)</strong><br />
       <sub>Interactive 3-stage branch dependency flow SVG (hover to spotlight upstream/downstream branches), tier filtering, and one-click drill-down.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/assets/preview-concept-boundaries.png" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /><br />
-      <strong>3. Layered Card-Flow DAG &amp; Typeset Formulas (<code>#/concept/view.mathematics.fourier-transform</code>)</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.png" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /></a><br />
+      <strong>3. <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform">Layered Card-Flow DAG &amp; Typeset Formulas</a> (<code>#/concept/...</code>)</strong><br />
       <sub>Collision-free layered prerequisite flow (hard vs. recommended, cross-discipline badges, Focus Mode <code>F</code>) + built-in math typography &amp; boundary/counterexample cards.</sub>
     </td>
     <td width="50%">
-      <img src="docs/assets/preview-about-hero.png" alt="Live Interactive Hero Network and Verified Download" width="100%" /><br />
-      <strong>4. Card-Flow Hero &amp; Verified Release (<code>#/about</code>)</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.png" alt="Live Interactive Hero Network and Verified Download" width="100%" /></a><br />
+      <strong>4. <a href="https://openraiser.github.io/HigherEduGraph/#/about">Card-Flow Hero &amp; Verified Release</a> (<code>#/about</code>)</strong><br />
       <sub>Interactive Fourier-Transform neighborhood SVG, award-paper style architecture &amp; landscape figures, SHA-256 verified archive download, and governance disclosures.</sub>
     </td>
   </tr>

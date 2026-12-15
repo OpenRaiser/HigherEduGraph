@@ -4,6 +4,8 @@ message: "If you use HigherEduGraph data, CLI, MCP server, or explorer in your r
 type: dataset
 version: "1.0.0"
 date-released: "2026-12-15"
+repository-code: "https://github.com/OpenRaiser/HigherEduGraph"
+url: "https://openraiser.github.io/HigherEduGraph/"
 license: Apache-2.0
 authors:
   - name: "HigherEduGraph Contributors"
