@@ -28,25 +28,25 @@ Run `npm run serve` locally (Node.js `>= 20.11`, zero install) to launch the **U
   <tr>
     <td width="50%">
       <img src="docs/assets/preview-atlas-overview.png" alt="Unified Ten-Discipline Atlas Overview" width="100%" /><br />
-      <strong>1. Full-Hierarchy Atlas Overview (<code>#/overview</code>)</strong><br />
-      <sub>4 discipline clusters, persistent 10-discipline / 123-branch Spine, 184 cross-discipline bridges, and 10×4 academic tier matrix.</sub>
+      <strong>1. Interactive Cross-Discipline Constellation (<code>#/overview</code>)</strong><br />
+      <sub>10-discipline chord constellation for all 184 cross-discipline bridges (13 hard + 171 recommended), persistent 123-branch Spine, and 4-tier color bars.</sub>
     </td>
     <td width="50%">
       <img src="docs/assets/preview-discipline-branch.png" alt="Discipline and Canonical Branch Drill-Down" width="100%" /><br />
-      <strong>2. Discipline &amp; Branch Drill-Down (<code>#/discipline/mathematics</code>)</strong><br />
-      <sub>Explore canonical subfields, filter across four academic tiers, and jump directly into any concept workspace.</sub>
+      <strong>2. Discipline Branch Curriculum Map (<code>#/discipline/mathematics</code>)</strong><br />
+      <sub>Interactive 3-stage branch dependency flow SVG (hover to spotlight upstream/downstream branches), tier filtering, and one-click drill-down.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
       <img src="docs/assets/preview-concept-boundaries.png" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /><br />
-      <strong>3. Concept Workspace &amp; Boundary Cards (<code>#/concept/view.mathematics.fourier-transform</code>)</strong><br />
-      <sub>Interactive force-directed DAG (hard vs. recommended edges, cross-discipline bridges, Focus Mode <code>F</code>) + applicability conditions, pitfalls &amp; counterexamples.</sub>
+      <strong>3. Layered Card-Flow DAG &amp; Typeset Formulas (<code>#/concept/view.mathematics.fourier-transform</code>)</strong><br />
+      <sub>Collision-free layered prerequisite flow (hard vs. recommended, cross-discipline badges, Focus Mode <code>F</code>) + built-in math typography &amp; boundary/counterexample cards.</sub>
     </td>
     <td width="50%">
       <img src="docs/assets/preview-about-hero.png" alt="Live Interactive Hero Network and Verified Download" width="100%" /><br />
-      <strong>4. Live Hero Network &amp; Data Governance (<code>#/about</code>)</strong><br />
-      <sub>Interactive Fourier-Transform neighborhood SVG, full release KPIs, SHA-256 verified archive download, and explicit governance disclosures.</sub>
+      <strong>4. Card-Flow Hero &amp; Verified Release (<code>#/about</code>)</strong><br />
+      <sub>Interactive Fourier-Transform neighborhood SVG, award-paper style architecture &amp; landscape figures, SHA-256 verified archive download, and governance disclosures.</sub>
     </td>
   </tr>
 </table>
@@ -56,6 +56,12 @@ Run `npm run serve` locally (Node.js `>= 20.11`, zero install) to launch the **U
 ## Why HigherEduGraph?
 
 Most university course graphs stop at topic titles. When teaching, solving advanced problems, or grounding scientific AI agents, mistakes rarely happen because an agent does not know the name of a theorem — they happen because it **applies a method outside its validity conditions** or **skips a hidden mathematical prerequisite**.
+
+<p align="center">
+  <img src="web/assets/figure-architecture.png" alt="Flat topic list vs. HigherEduGraph v1.0.0 architecture" width="96%" />
+  <br />
+  <sub><em>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication across Web Atlas, CLI, MCP, and SDKs (automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</em></sub>
+</p>
 
 HigherEduGraph v1.0.0 addresses this with four core design choices:
 
@@ -163,6 +169,12 @@ npm run verify                 # build + unit/MCP/parity tests + eval + allowlis
 ---
 
 ## Dataset Scale & Discipline Coverage (`v1.0.0`)
+
+<p align="center">
+  <img src="web/assets/figure-landscape.png" alt="Ten-discipline academic tier distribution and 184 cross-discipline prerequisite bridges" width="96%" />
+  <br />
+  <sub><em>Figure 2. Ten university disciplines span four academic tiers and connect through 184 directed cross-discipline bridges (13 hard + 171 recommended; Mathematics supplies 137 of 184).</em></sub>
+</p>
 
 | Metric | Value | Notes |
 |---|---:|---|
