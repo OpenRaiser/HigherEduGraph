@@ -14,4 +14,7 @@ Use this skill when a user asks whether a theorem, formula, algorithm, physiolog
    - **Verified satisfied**: quote which premise matches.
    - **Violated**: cite the corresponding `pitfall` and `counterexample_or_nonexample` to explain why the method breaks.
    - **Missing / Unstated**: return `status: "insufficient_premises"` and list the exact missing conditions the user must verify before applying the method.
-4. Include `references` strictly as `canonical_reference` topic guides (never fabricate page or theorem numbers).
+4. **AI Tutor Diagnostic Follow-up**: When tutoring a learner who got stuck or misapplied a method, (a) ask which specific step broke down, (b) step back one layer along `hard_prerequisites` if a foundation is missing, and (c) pose the concept's `diagnostic_question` (when present) as a discriminative self-check.
+5. **Evidence & Citation Discipline**:
+   - Distinguish verified `syllabus_anchors` (`evidence_type: public_syllabus | open_textbook_section | statute_framework` with public URLs) from `canonical_reference` topic guides.
+   - Respect `license_type`: only `open_oer` works carry CC BY / CC BY-SA full-text reuse licenses; `copyright_metadata_only` works are metadata guides only — never fabricate page, equation, or statutory article numbers.

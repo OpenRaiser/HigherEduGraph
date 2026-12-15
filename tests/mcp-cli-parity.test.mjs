@@ -107,9 +107,9 @@ test('cross-end parity: Web Model, Node Engine, and Python SDK agree on Hard-DAG
   assert.equal(pyPlan.steps.at(-1), target);
 });
 
-test('contract self-check passes all 6 deterministic checks', async () => {
+test('contract self-check passes all 7 deterministic checks', async () => {
   const report = await runSelfCheck();
   assert.equal(report.ok, true);
-  assert.equal(report.passed, 6);
-  assert.equal(report.total, 6);
+  assert.equal(report.passed, 7);
+  assert.equal(report.total, 7);
 });

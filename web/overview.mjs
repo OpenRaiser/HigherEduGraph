@@ -139,13 +139,13 @@ export function renderOverviewStage(container, model, tierFilter, onNavigate) {
         <div>
           <div class="eyebrow">UNIFIED HIGHER EDUCATION ATLAS · v${esc(model.manifest.graph_version)}</div>
           <h1>全十学科知识全景与跨学科先修星图</h1>
-          <p>悬停下方星图任意学科，实时追踪 <strong>184 条跨科先修桥（${hardBridges.length} 强 + ${recBridges.length} 推荐）</strong>流向；点击进入学科分支脉络或概念工作台（<code>human_verified = 0</code>）。</p>
+          <p>悬停下方星图任意学科，实时追踪 <strong>${hardBridges.length + recBridges.length} 条跨科先修桥（${hardBridges.length} 强 + ${recBridges.length} 推荐）</strong>流向；点击进入学科分支脉络或概念工作台（<code>human_verified = 0</code>）。</p>
         </div>
         <div class="atlas-kpis">
           <div><strong>${fmt(c.views_total)}</strong><span>精修概念</span></div>
           <div><strong>${fmt(c.keypoints_total)}</strong><span>边界要点</span></div>
           <div><strong>${fmt(c.hard_prerequisite_edges)}</strong><span>零环强先修</span></div>
-          <div><strong>${c.textbooks}</strong><span>经典教材</span></div>
+          <div><strong>${c.textbooks}</strong><span>教材与 OER</span></div>
         </div>
       </div>
 
@@ -155,8 +155,8 @@ export function renderOverviewStage(container, model, tierFilter, onNavigate) {
           <div class="panel-head" style="margin-bottom:6px">
             <div><div class="eyebrow">INTERACTIVE CROSS-DISCIPLINE CONSTELLATION</div><h2>十学科跨科先修流向星图</h2></div>
             <div class="tier-legend-inline">
-              <span><i style="background:#c46c3a"></i>强先修跨科桥 (13)</span>
-              <span><i style="background:#5b8a80"></i>推荐跨科桥 (171)</span>
+              <span><i style="background:#c46c3a"></i>强先修跨科桥 (${hardBridges.length})</span>
+              <span><i style="background:#5b8a80"></i>推荐跨科桥 (${recBridges.length})</span>
             </div>
           </div>
           <div id="constellation-svg-host" class="constellation-svg-host"></div>
@@ -206,6 +206,10 @@ export function renderDisciplineStage(container, model, discipline, tierFilter, 
     .sort((a, b) => b.nodes.length - a.nodes.length || a.branch.localeCompare(b.branch, 'zh-CN'));
   const totalViews = branches.reduce((a, b) => a + b.nodes.filter(n => !tierFilter || n.tier === tierFilter).length, 0);
   const books = model.textbooks.filter(t => t.discipline === discipline);
+  const align = model.alignment?.disciplines?.[discipline];
+  const alignHtml = align
+    ? `<div class="pill-row" style="margin-top:8px"><span class="pill blue">教育部目录：${esc(align.moe_category)} · ${esc((align.moe_first_level || []).join(' / '))}</span><span class="pill">ISCED-F: ${esc(align.isced_f)}</span></div>`
+    : '';
 
   container.innerHTML = `
     <div class="atlas-canvas">
@@ -213,7 +217,8 @@ export function renderDisciplineStage(container, model, discipline, tierFilter, 
         <div>
           <div class="eyebrow">DISCIPLINE ATLAS · ${esc(discipline.toUpperCase())}</div>
           <h1>${esc(DISCIPLINES[discipline] || discipline)} · ${branches.length} 个规范分支</h1>
-          <p>当前展示 ${totalViews} 个概念视图${tierFilter ? `（已按「${TIER_LABELS[tierFilter]}」筛选）` : ''}，关联 ${books.length} 本闭集经典参考教材。</p>
+          <p>当前展示 ${totalViews} 个概念视图${tierFilter ? `（已按「${TIER_LABELS[tierFilter]}」筛选）` : ''}，关联 ${books.length} 本闭集经典与 OER 参考教材。</p>
+          ${alignHtml}
         </div>
         <div class="hrow-inline">
           <button class="button secondary compact" data-nav="#/overview">← 返回全十科全景</button>

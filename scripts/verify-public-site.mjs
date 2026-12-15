@@ -5,14 +5,14 @@ import { execFileSync } from 'node:child_process';
 
 const FORBIDDEN_PATTERN = /richman|tclaude|aihub|taiji|woa\.com|21\.130\.252|flicktan|apdcephfs|held_r10/i;
 
-export function verifyReleaseArchive(archive, version = '1.0.0') {
+export function verifyReleaseArchive(archive, version = '1.1.0') {
   const listing = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   const types = execFileSync('tar', ['-tvzf', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   if (types.some(line => !['-', 'd'].includes(line[0]))) {
     throw new Error('Release archive must contain only ordinary files and directories.');
   }
   const root = `v${version}`;
-  const allowedTopFiles = new Set(['manifest.json', 'concepts.jsonl', 'topics.jsonl', 'prerequisites.jsonl', 'textbooks_registry.json', 'alias_map.json']);
+  const allowedTopFiles = new Set(['manifest.json', 'concepts.jsonl', 'topics.jsonl', 'prerequisites.jsonl', 'textbooks_registry.json', 'alias_map.json', 'syllabus_anchors.json', 'catalog_alignment.json']);
   const allowedDirs = new Set(['views', 'keypoints']);
 
   for (const raw of listing) {
@@ -63,7 +63,7 @@ export async function verifyPublicSite(root = fileURLToPath(new URL('../dist/', 
     '.nojekyll', 'LICENSE', 'LICENSE-DATA', 'DATA_CARD.md',
     'assets/favicon.svg', 'assets/figure-architecture.png', 'assets/figure-landscape.png',
     'core/bm25.mjs', 'core/tokenize.mjs', 'core/math-format.mjs',
-    'data/graph.json', 'data/search.json', 'data/textbooks.json', 'data/manifest.json', 'data/download.json',
+    'data/graph.json', 'data/search.json', 'data/textbooks.json', 'data/anchors.json', 'data/alignment.json', 'data/manifest.json', 'data/download.json',
     `downloads/higher-edugraph-v${version}.tar.gz`,
     `downloads/higher-edugraph-v${version}.tar.gz.sha256`,
   ]);
@@ -93,7 +93,7 @@ export async function verifyPublicSite(root = fileURLToPath(new URL('../dist/', 
     version,
     files: files.length,
     archiveEntries,
-    scope: 'Clean public HigherEduGraph explorer runtime, approved figures, and sanitized v1.0.0 data only',
+    scope: `Clean public HigherEduGraph explorer runtime, approved figures, and sanitized v${version} data only`,
   };
 }
 

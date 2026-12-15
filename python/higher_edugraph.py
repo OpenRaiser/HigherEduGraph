@@ -32,6 +32,13 @@ class HigherEduGraph:
             for w in json.loads((self.root / "textbooks_registry.json").read_text(encoding="utf-8"))["works"]
         }
         self.alias_map: Dict[str, str] = json.loads((self.root / "alias_map.json").read_text(encoding="utf-8")).get("legacy_to_canonical", {})
+        anc_file = self.root / "syllabus_anchors.json"
+        self.syllabus_anchors: List[Dict[str, Any]] = json.loads(anc_file.read_text(encoding="utf-8")).get("anchors", []) if anc_file.exists() else []
+        self.anchors_by_view: Dict[str, List[Dict[str, Any]]] = collections.defaultdict(list)
+        for a in self.syllabus_anchors:
+            self.anchors_by_view[a["view_id"]].append(a)
+        align_file = self.root / "catalog_alignment.json"
+        self.catalog_alignment: Optional[Dict[str, Any]] = json.loads(align_file.read_text(encoding="utf-8")) if align_file.exists() else None
 
         self.views: Dict[str, Dict[str, Any]] = {}
         self.keypoints_by_view: Dict[str, List[Dict[str, Any]]] = collections.defaultdict(list)
@@ -59,7 +66,7 @@ class HigherEduGraph:
     @classmethod
     def load(cls, path_or_archive: Optional[Union[str, Path]] = None) -> "HigherEduGraph":
         if path_or_archive is None:
-            p = Path(__file__).resolve().parent.parent / "data" / "open" / "v1.0.0"
+            p = Path(__file__).resolve().parent.parent / "data" / "open" / "v1.1.0"
         else:
             p = Path(path_or_archive)
         if p.is_file() and p.name.endswith(".tar.gz"):
@@ -83,6 +90,9 @@ class HigherEduGraph:
 
     def get_keypoints(self, view_id: str) -> List[Dict[str, Any]]:
         return list(self.keypoints_by_view.get(self.resolve_view_id(view_id), []))
+
+    def get_anchors(self, view_id: str) -> List[Dict[str, Any]]:
+        return list(self.anchors_by_view.get(self.resolve_view_id(view_id), []))
 
     def search(
         self,

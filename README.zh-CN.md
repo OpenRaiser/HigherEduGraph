@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="https://img.shields.io/badge/在线知识全景-openraiser.github.io/HigherEduGraph-286b62?style=flat-square" alt="在线知识全景" /></a>
-  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/版本-v1.0.0-1f554e?style=flat-square" alt="版本 v1.0.0" /></a>
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/版本-v1.1.0-1f554e?style=flat-square" alt="版本 v1.1.0" /></a>
   <a href="package.json"><img src="https://img.shields.io/badge/外部依赖-0_依赖-286b62?style=flat-square" alt="零外部依赖" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-315f80?style=flat-square" alt="代码许可 Apache 2.0" /></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-a85a23?style=flat-square" alt="数据许可 CC BY-SA 4.0" /></a>
@@ -23,7 +23,7 @@
 
 ## 交互式全层级知识全景预览
 
-直接在线体验 **[HigherEduGraph 全层级知识全景](https://openraiser.github.io/HigherEduGraph/#/overview)**，或本机运行 `npm run serve`（仅需 Node.js `>= 20.11`，无需 `npm install`），即可从十学科跨科先修星图一路下钻至 123 个规范分支、3,675 个概念视图、分层卡片流 DAG、数学公式排版与方法适用边界 / 反例卡片。
+直接在线体验 **[HigherEduGraph 全层级知识全景](https://openraiser.github.io/HigherEduGraph/#/overview)**，或本机运行 `npm run serve`（仅需 Node.js `>= 20.11`，无需 `npm install`），即可从十学科跨科先修星图一路下钻至 123 个规范分支、3,681 个概念视图、分层卡片流 DAG、数学公式排版、方法适用边界 / 反例卡片、AI Tutor 自检提问与本地专家复核清单。
 
 <table>
   <tr>
@@ -61,15 +61,16 @@
 <p align="center">
   <img src="web/assets/figure-architecture.png" alt="平铺大纲与 HigherEduGraph v1.0.0 四层架构对比图" width="96%" />
   <br />
-  <sub><em>Figure 1. 零环强先修 DAG 与一级方法适用边界防止静默误用：对比传统平铺大纲与 HigherEduGraph v1.0.0 跨 Web Atlas / CLI / MCP / SDK 的结构化运行时（automated_reviewed，human_verified = 0；含企鹅示意插画）。</em></sub>
+  <sub><em>Figure 1. 零环强先修 DAG 与一级方法适用边界防止静默误用：对比传统平铺大纲与 HigherEduGraph v1.1.0 跨 Web Atlas / CLI / MCP / SDK 的结构化运行时（automated_reviewed，human_verified = 0；含企鹅示意插画）。</em></sub>
 </p>
 
-HigherEduGraph v1.0.0 围绕四个核心设计展开：
+HigherEduGraph v1.1.0 围绕五个核心设计展开：
 
-1. **把方法适用边界与反例提升为一级字段**：全部 `11,092` 条结构化要点均显式附带 `applicability_conditions`（适用条件）、`boundary_assumptions`（边界假设）、`pitfall`（常见误区）与 `counterexample_or_nonexample`（具体反例 / 非例）。
-2. **严格分离“零环强先修 DAG”与“推荐关联”**：`4,288` 条强先修边经验证**严格 0 环**，用于拓扑学习路径规划与根因诊断；`302` 条推荐边单独存放，既保留知识视野，绝不污染必学先修顺序。
-3. **显式刻画跨学科先修桥**：`184` 条跨学科定向桥（**`13` 条强先修桥 + `171` 条推荐跨科桥**），清晰呈现数学、物理等基础学科向工程、生命医学、经济金融与法学的支撑脉络。
-4. **诚实引用口径 + 零外部依赖**：`286` 本闭集经典教材严格限定为 `canonical_reference` 主题导读，零伪造页码、定理号或法条号；网页、CLI、stdio MCP 服务、契约自检器与 Python SDK **均零第三方依赖**。
+1. **一级方法边界、反例与 AI Tutor 区分性自检提问**：全部 `11,110` 条结构化要点均显式附带 `applicability_conditions`、`boundary_assumptions`、`pitfall` 与 `counterexample_or_nonexample`，并在 `140` 个核心枢纽概念上补充区分性自检一问（`diagnostic_question`）。
+2. **严格分离“零环强先修 DAG”与“推荐关联”**：`4,297` 条强先修边经验证**严格 0 环**，用于拓扑学习路径规划与根因诊断；`302` 条推荐边单独存放，绝不污染必学先修顺序。
+3. **显式刻画跨学科先修桥**：`185` 条跨学科定向桥（**`14` 条强先修桥 + `171` 条推荐跨科桥**），清晰呈现基础科学向工程、生命医学、经济金融与法学的支撑脉络。
+4. **证据分层与开放版权细分**：`327` 本闭集书目严格区分 **`16` 份 CC BY / CC BY-SA 开放教材与 arXiv 研究生前沿讲义（`open_oer`）**与**经典商业书目元数据（`copyright_metadata_only` · `canonical_reference`，含 `50` 本中文高校经典教材）**，并与 **`24` 条公开高校大纲/OER 实证章节锚点（`syllabus_anchored`）**及教育部/ISCED-F 目录映射独立维护。
+5. **网页端本地「复核清单」+ 严格 CSP + 零外部依赖**：学者浏览任意概念均可一键加入本地复核队列并导出 JSON 或预填 GitHub Issue，推动 `human_verified` 透明演进；全栈零第三方依赖。
 
 ---
 
@@ -163,42 +164,42 @@ npm run setup:agent -- --codex --write
 
 一键运行内置确定性契约自检与全量验证：
 ```bash
-npm run eval -- --self-check   # 6/6 确定性结构、拒答与治理契约通过
+npm run eval -- --self-check   # 7/7 确定性结构、OER/锚点、拒答与治理契约通过
 npm run verify                 # 构建 + 单元/MCP/跨端一致测试 + 自检 + 白名单审计
 ```
 
 ---
 
-## 数据规模与十学科分布（`v1.0.0`）
+## 数据规模与十学科分布（`v1.1.0`）
 
 <p align="center">
-  <img src="web/assets/figure-landscape.png" alt="十学科四层级分布与 184 条跨学科先修桥气泡矩阵" width="96%" />
+  <img src="web/assets/figure-landscape.png" alt="十学科四层级分布与 185 条跨学科先修桥气泡矩阵" width="96%" />
   <br />
-  <sub><em>Figure 2. 十个高校学科在四个学术层级的分布与 184 条跨学科定向先修桥（13 条含强先修桥 + 171 条推荐桥，数学对外支撑 137 条）。</em></sub>
+  <sub><em>Figure 2. 十个高校学科在四个学术层级的分布与 185 条跨学科定向先修桥（14 条含强先修桥 + 171 条推荐桥，数学对外支撑 137 条）。</em></sub>
 </p>
 
 | 指标 | 数值 | 说明 |
 |---|---:|---|
-| 覆盖学科 | **10** | 基础科学（3）、信息与工程（3）、生命与医学（2）、经济金融与法学（2） |
+| 覆盖学科 | **10** | 已对齐中国教育部 14 门类与 UNESCO ISCED-F（`catalog_alignment.json`） |
 | 规范二级分支 | **123** | 标准化高校学科分支 |
-| 精修概念视图 | **3,675** | 四级学术层级：本科入门（573）、本科核心（2,029）、研究生基础（811）、研究衔接（262） |
-| 结构化要点 | **11,092** | 全量包含适用条件、边界假设、常见误区与具体反例 / 非例 |
-| 先修关系边 | **4,590** | **`4,288` 条强先修边（严格 0 环）** + **`302` 条推荐边**（独立区分） |
-| 跨学科先修桥 | **184** | **`13` 条强先修桥** + **`171` 条推荐跨科桥** |
-| 闭集经典教材 | **286** | `citation_level = "canonical_reference"` 主题导读，零伪造页码与定理号 |
+| 精修概念视图 | **3,681** | 四级学术层级：本科入门（577）、本科核心（2,031）、研究生基础（811）、研究衔接（262） |
+| 结构化要点 | **11,110** | 全量包含适用条件、边界假设、误区与反例；**140** 个枢纽概念附 AI Tutor 区分性自检提问 |
+| 先修关系边 | **4,599** | **`4,297` 条强先修边（严格 0 环）** + **`302` 条推荐边**（独立区分） |
+| 跨学科先修桥 | **185** | **`14` 条强先修桥** + **`171` 条推荐跨科桥** |
+| 经典与开放教材 | **327** | 含 **50** 本中文经典教材、**16** 份 CC BY / CC BY-SA 开放教材与 arXiv 讲义（`open_oer`）及 **24** 条公开大纲实证锚点（`syllabus_anchored`） |
 
-| 学科 | 规范分支 | 概念视图 | 结构化要点 | 经典教材 |
+| 学科 | 规范分支 | 概念视图 | 结构化要点 | 教材与 OER |
 |---|---:|---:|---:|---:|
-| 数学（`mathematics`） | 15 | 479 | 1,484 | 51 |
-| 生物学（`biology`） | 12 | 369 | 1,108 | 24 |
-| 医学（`medicine`） | 12 | 366 | 1,101 | 24 |
-| 物理（`physics`） | 12 | 364 | 1,098 | 27 |
-| 法学（`law`） | 12 | 359 | 1,077 | 24 |
-| 机械工程（`mechanical-engineering`） | 12 | 357 | 1,075 | 25 |
-| 电气工程（`electrical-engineering`） | 12 | 352 | 1,059 | 25 |
-| 计算机（`computer-science`） | 12 | 349 | 1,050 | 39 |
-| 经济金融（`economics-finance`） | 12 | 343 | 1,029 | 24 |
-| 化学（`chemistry`） | 12 | 337 | 1,011 | 23 |
+| 数学（`mathematics`） | 15 | 480 | 1,487 | 57 |
+| 生物学（`biology`） | 12 | 370 | 1,111 | 29 |
+| 医学（`medicine`） | 12 | 366 | 1,101 | 28 |
+| 物理（`physics`） | 12 | 366 | 1,104 | 33 |
+| 法学（`law`） | 12 | 361 | 1,083 | 27 |
+| 机械工程（`mechanical-engineering`） | 12 | 357 | 1,075 | 31 |
+| 电气工程（`electrical-engineering`） | 12 | 352 | 1,059 | 33 |
+| 计算机（`computer-science`） | 12 | 349 | 1,050 | 32 |
+| 经济金融（`economics-finance`） | 12 | 343 | 1,029 | 28 |
+| 化学（`chemistry`） | 12 | 337 | 1,011 | 29 |
 
 ---
 

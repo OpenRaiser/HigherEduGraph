@@ -7,7 +7,7 @@ import { InvertedIndex } from '../web/core/bm25.mjs';
 import { verifyPublicSite, verifyReleaseArchive } from './verify-public-site.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const version = '1.0.0';
+const version = '1.1.0';
 const source = path.join(root, `data/open/v${version}`);
 const out = path.join(root, 'dist');
 
@@ -37,6 +37,8 @@ async function writeJson(rel, data) {
 
 const manifest = await readJson(path.join(source, 'manifest.json'));
 const textbooksReg = await readJson(path.join(source, 'textbooks_registry.json'));
+const syllabusAnchors = await readJson(path.join(source, 'syllabus_anchors.json'));
+const catalogAlignment = await readJson(path.join(source, 'catalog_alignment.json'));
 const edgesRaw = await readLines(path.join(source, 'prerequisites.jsonl'));
 
 const allViews = [];
@@ -118,6 +120,7 @@ for (const d of manifest.disciplines) {
       boundary_assumptions: kp.boundary_assumptions || [],
       pitfall: kp.pitfall || '',
       counterexample_or_nonexample: kp.counterexample_or_nonexample || '',
+      diagnostic_question: kp.diagnostic_question || '',
       references: kp.references || [],
     });
     for (const r of (kp.references || [])) {
@@ -166,6 +169,8 @@ for (const n of lightNodes) {
 }
 await writeJson('data/search.json', index.serialize());
 await writeJson('data/textbooks.json', textbooksReg.works);
+await writeJson('data/anchors.json', syllabusAnchors.anchors || []);
+await writeJson('data/alignment.json', catalogAlignment);
 
 // Pick a rich, cross-discipline-connected default concept (e.g. Fourier Transform / Gradient Descent / Bayes Theorem)
 const defaultView =

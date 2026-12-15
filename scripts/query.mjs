@@ -97,6 +97,13 @@ if (cmd === 'search') {
       for (const a of b.boundary_assumptions) console.log(`    ! Boundary:  ${a}`);
       if (b.pitfall) console.log(`    ✗ Pitfall:   ${b.pitfall}`);
       if (b.counterexample_or_nonexample) console.log(`    ⊘ Counterex: ${b.counterexample_or_nonexample}`);
+      if (b.diagnostic_question) console.log(`    ? Self-Check: ${b.diagnostic_question}`);
+    }
+    if ((res.syllabus_anchors || []).length) {
+      console.log('\n  Verified Syllabus Anchors (syllabus_anchored):');
+      for (const a of res.syllabus_anchors) {
+        console.log(`    • ${a.institution} · ${a.course} — ${a.section} (${a.url})`);
+      }
     }
   }
 } else if (cmd === 'path') {
