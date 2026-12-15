@@ -11,8 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/版本-v1.0.0-286b62?style=flat-square" alt="版本 v1.0.0" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/外部依赖-0_依赖-1f554e?style=flat-square" alt="零外部依赖" /></a>
+  <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="https://img.shields.io/badge/在线知识全景-openraiser.github.io/HigherEduGraph-286b62?style=flat-square" alt="在线知识全景" /></a>
+  <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/版本-v1.0.0-1f554e?style=flat-square" alt="版本 v1.0.0" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/外部依赖-0_依赖-286b62?style=flat-square" alt="零外部依赖" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-315f80?style=flat-square" alt="代码许可 Apache 2.0" /></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-a85a23?style=flat-square" alt="数据许可 CC BY-SA 4.0" /></a>
   <a href="DATA_CARD.md"><img src="https://img.shields.io/badge/human__verified-0_(自动审计)-6c7f7a?style=flat-square" alt="治理口径" /></a>
@@ -22,30 +23,30 @@
 
 ## 交互式全层级知识全景预览
 
-本机运行 `npm run serve`（仅需 Node.js `>= 20.11`，无需 `npm install`），即可打开 **HigherEduGraph 全层级知识全景**——从四大学科群与十学科总览一路平滑下钻至 123 个规范分支、3,675 个概念视图、可交互先修 DAG、跨学科先修桥与方法适用边界 / 反例卡片。
+直接在线体验 **[HigherEduGraph 全层级知识全景](https://openraiser.github.io/HigherEduGraph/#/overview)**，或本机运行 `npm run serve`（仅需 Node.js `>= 20.11`，无需 `npm install`），即可从十学科跨科先修星图一路下钻至 123 个规范分支、3,675 个概念视图、分层卡片流 DAG、数学公式排版与方法适用边界 / 反例卡片。
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/assets/preview-atlas-overview.png" alt="全十科知识全景视图" width="100%" /><br />
-      <strong>1. 十学科跨科先修星图（<code>#/overview</code>）</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.png" alt="全十科知识全景视图" width="100%" /></a><br />
+      <strong>1. <a href="https://openraiser.github.io/HigherEduGraph/#/overview">十学科跨科先修星图</a>（<code>#/overview</code>）</strong><br />
       <sub>交互式十学科跨科流向星图（184 条桥：13 强 + 171 推荐）、右侧实时桥边检视面板、左侧 123 分支大纲与四层级比例彩条。</sub>
     </td>
     <td width="50%">
-      <img src="docs/assets/preview-discipline-branch.png" alt="学科与规范分支下钻视图" width="100%" /><br />
-      <strong>2. 学科内分支先修脉络图（<code>#/discipline/mathematics</code>）</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.png" alt="学科与规范分支下钻视图" width="100%" /></a><br />
+      <strong>2. <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics">学科内分支先修脉络图</a>（<code>#/discipline/mathematics</code>）</strong><br />
       <sub>三阶段分支课程先修流向 SVG（悬停高亮上下游分支）、四学术层级筛选与一键下钻。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/assets/preview-concept-boundaries.png" alt="交互式先修 DAG 与方法适用边界反例面板" width="100%" /><br />
-      <strong>3. 分层卡片流 DAG 与公式排版（<code>#/concept/view.mathematics.fourier-transform</code>）</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.png" alt="交互式先修 DAG 与方法适用边界反例面板" width="100%" /></a><br />
+      <strong>3. <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform">分层卡片流 DAG 与公式排版</a>（<code>#/concept/...</code>）</strong><br />
       <sub>零重叠分层卡片流 DAG（实线强先修 / 虚线推荐 / 跨科桥学科徽章 / 快捷键 <code>F</code> 专注）+ 内置数学公式排版与边界反例卡片。</sub>
     </td>
     <td width="50%">
-      <img src="docs/assets/preview-about-hero.png" alt="真实子图 Hero 与可校验下载页" width="100%" /><br />
-      <strong>4. 卡片流 Hero 与治理下载页（<code>#/about</code>）</strong><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.png" alt="真实子图 Hero 与可校验下载页" width="100%" /></a><br />
+      <strong>4. <a href="https://openraiser.github.io/HigherEduGraph/#/about">卡片流 Hero 与治理下载页</a>（<code>#/about</code>）</strong><br />
       <sub>以傅里叶变换为中心的交互式卡片流邻域 SVG、论文级架构与分布配图、SHA-256 校验数据包下载与透明治理说明。</sub>
     </td>
   </tr>

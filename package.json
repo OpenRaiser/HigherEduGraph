@@ -4,6 +4,11 @@
   "type": "module",
   "description": "HigherEduGraph: Ten-discipline higher education knowledge graph, Unified Atlas explorer, CLI, stdio MCP server, Agent Skills, and contract evaluators (zero external npm dependencies)",
   "license": "Apache-2.0",
+  "homepage": "https://openraiser.github.io/HigherEduGraph/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenRaiser/HigherEduGraph.git"
+  },
   "engines": {
     "node": ">=20.11"
   },
@@ -16,6 +21,7 @@
     "audit:site": "node scripts/verify-public-site.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run build && npm test && npm run eval -- --self-check && npm run audit:site",
+    "serve": "node scripts/serve.mjs",
     "dev": "node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs"
   }
