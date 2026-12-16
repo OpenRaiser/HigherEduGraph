@@ -7,6 +7,8 @@
     "type",
     "source_view",
     "target_view",
+    "from",
+    "to",
     "edge_scope",
     "source_discipline",
     "target_discipline",
@@ -15,14 +17,16 @@
   ],
   "properties": {
     "type": { "const": "PrerequisiteEdge" },
-    "source_view": { "type": "string" },
-    "target_view": { "type": "string" },
+    "source_view": { "type": "string", "pattern": "^view\\.[a-z-]+\\.[a-z0-9-]+$" },
+    "target_view": { "type": "string", "pattern": "^view\\.[a-z-]+\\.[a-z0-9-]+$" },
+    "from": { "type": "string", "pattern": "^he\\.concept\\.[a-z0-9-]+$" },
+    "to": { "type": "string", "pattern": "^he\\.concept\\.[a-z0-9-]+$" },
     "edge_scope": { "enum": ["intra_discipline", "cross_discipline_bridge"] },
-    "source_discipline": { "type": "string" },
-    "target_discipline": { "type": "string" },
+    "source_discipline": { "type": "string", "minLength": 1 },
+    "target_discipline": { "type": "string", "minLength": 1 },
     "strength": { "enum": ["hard", "recommended"] },
     "required_for_step": { "type": "string" },
     "rationale": { "type": "string" },
-    "graph_version": { "const": "1.0.0" }
+    "graph_version": { "const": "1.2.0" }
   }
 }

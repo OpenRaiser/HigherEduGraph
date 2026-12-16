@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const FORBIDDEN_PATTERN = /richman|tclaude|aihub|taiji|woa\.com|21\.130\.252|flicktan|apdcephfs|held_r10/i;
 
-export function verifyReleaseArchive(archive, version = '1.1.0') {
+export function verifyReleaseArchive(archive, version = '1.2.0') {
   const listing = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   const types = execFileSync('tar', ['-tvzf', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   if (types.some(line => !['-', 'd'].includes(line[0]))) {

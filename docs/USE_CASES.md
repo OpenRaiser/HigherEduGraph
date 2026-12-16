@@ -1,8 +1,8 @@
 # Reproducible Higher-Education Use Cases (No LLM Key Required)
 
-All three workflows below run **100% locally** on HigherEduGraph v1.0.0 with Node.js `>= 20.11` and **zero external packages or API keys**. Every output shown is deterministic and directly reproducible via the CLI (`npm run query`) or the stdio MCP server (`scripts/mcp.mjs`).
+All three workflows below run **100% locally** on HigherEduGraph v1.2.0 with Node.js `>= 20.11` and **zero external packages or API keys**. Every output shown is deterministic and directly reproducible via the CLI (`npm run query`) or the stdio MCP server (`scripts/mcp.mjs`).
 
-> **Scope & Governance Notice**: HigherEduGraph v1.0.0 is an automated-reviewed release (`review_status = "automated_reviewed"`, `human_verified = 0`). Textbook links are thematic guides (`citation_level = "canonical_reference"`) with zero fabricated page or theorem numbers.
+> **Scope & Governance Notice**: HigherEduGraph v1.2.0 is an automated-reviewed release (`review_status = "automated_reviewed"`, `human_verified = 0`). Textbook links are thematic guides (`citation_level = "canonical_reference"`) with zero fabricated page or theorem numbers.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "higher-edugraph",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "HigherEduGraph: Ten-discipline higher education knowledge graph, Unified Atlas explorer, CLI, stdio MCP server, Agent Skills, and contract evaluators (zero external npm dependencies)",
   "license": "Apache-2.0",

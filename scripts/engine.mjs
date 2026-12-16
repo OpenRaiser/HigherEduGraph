@@ -7,7 +7,7 @@ import { InvertedIndex, search as bm25Search } from '../web/core/bm25.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 export const TIER_ORDER = {
   undergrad_intro: 0,

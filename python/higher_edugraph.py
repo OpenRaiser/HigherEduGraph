@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HigherEduGraph — Zero-dependency Python reader for v1.0.0 public releases.
+HigherEduGraph — Zero-dependency Python reader for v1.2.0 public releases.
 
 Compatible with Python 3.6+ (standard library only).
 
@@ -66,7 +66,7 @@ class HigherEduGraph:
     @classmethod
     def load(cls, path_or_archive: Optional[Union[str, Path]] = None) -> "HigherEduGraph":
         if path_or_archive is None:
-            p = Path(__file__).resolve().parent.parent / "data" / "open" / "v1.1.0"
+            p = Path(__file__).resolve().parent.parent / "data" / "open" / "v1.2.0"
         else:
             p = Path(path_or_archive)
         if p.is_file() and p.name.endswith(".tar.gz"):

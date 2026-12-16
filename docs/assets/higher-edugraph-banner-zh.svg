@@ -23,7 +23,7 @@
   <g transform="translate(52, 46)">
     <rect x="0" y="0" width="298" height="24" rx="12" fill="#234843" stroke="#3c776e" stroke-opacity="0.7"/>
     <circle cx="14" cy="12" r="4" fill="#7cd4be"/>
-    <text x="26" y="16" fill="#bfe7dc" font-family="Inter,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.8">开源十学科高等教育知识底座 · v1.1.0</text>
+    <text x="26" y="16" fill="#bfe7dc" font-family="Inter,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.8">开源十学科高等教育知识底座 · v1.2.0</text>
 
     <text x="0" y="78" fill="#ffffff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">HigherEduGraph</text>
     <circle cx="371" cy="70" r="6" fill="#7cd4be"/>

@@ -6,13 +6,13 @@
 import readline from 'node:readline';
 import { HigherEduGraphEngine } from './engine.mjs';
 
-const SERVER_INFO = { name: 'higher-edugraph', version: '1.1.0' };
+const SERVER_INFO = { name: 'higher-edugraph', version: '1.2.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
   {
     name: 'heg_search',
-    description: 'Search HigherEduGraph v1.0.0 (3,675 university/graduate concept views across 10 disciplines) by Chinese name, English name, branch, or merged alias.',
+    description: 'Search HigherEduGraph v1.2.0 (3,673 university/graduate concept views across 10 disciplines) by Chinese name, English name, branch, or merged alias.',
     inputSchema: {
       type: 'object',
       properties: {
