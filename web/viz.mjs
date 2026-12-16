@@ -50,7 +50,7 @@ function arcPath(cx, cy, r, a0, a1) {
 
 /**
  * Interactive 10-Discipline Cross-Bridge Constellation (Chord/Arc Flow SVG)
- * Visualizes all 184 directed cross-discipline bridges (13 hard + 171 recommended).
+ * Visualizes all 184 directed cross-discipline bridges (4 hard + 180 recommended).
  */
 export function renderDisciplineConstellation(svgHost, readoutHost, model, onNavigate) {
   const W = 640, H = 430, cx = 320, cy = 215, R = 148;

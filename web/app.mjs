@@ -149,7 +149,7 @@ async function renderTextbookDirectory() {
   const discOpts = Object.entries(DISCIPLINES).map(([k, v]) => `<option value="${k}" ${k === disc ? 'selected' : ''}>${v}</option>`).join('');
   stage.innerHTML = `
     <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#faf9f5;flex-wrap:wrap">
-      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典教材与 OER（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">明确区分 <code>open_oer</code>（CC BY 开放许可）与 <code>copyright_metadata_only</code>（仅 <code>canonical_reference</code> 主题导读）</div></div>
+      <div><strong>${esc(DISCIPLINES[disc])} · 闭集经典教材与 OER（${books.length} 本）</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px">明确区分 <code>open_cc_by_sa</code>（CC BY/BY-SA）、<code>open_oer_nc</code>（CC BY-NC-SA）、<code>public_statute</code>（公开法律文本）与 <code>copyright_metadata_only</code>（仅 <code>canonical_reference</code> 主题导读）</div></div>
       <select id="tb-disc-select" class="mini-select">${discOpts}</select>
     </div>
     <div style="padding:14px 18px;overflow-y:auto;height:calc(100% - 66px)">
@@ -158,13 +158,20 @@ async function renderTextbookDirectory() {
           <h3>${esc(br)}（${list.length} 本）</h3>
           ${list.map(b => {
             const cIds = bookConcepts[b.work_id] || [];
-            const isOer = b.license_type === 'open_oer';
+            const isOpen = b.license_type === 'open_cc_by_sa' || b.license_type === 'open_oer_nc' || b.license_type === 'public_statute';
+            const badgeText = b.license_type === 'open_cc_by_sa'
+              ? `OER · ${esc(b.license || 'CC BY')}`
+              : b.license_type === 'open_oer_nc'
+                ? `OER (NC) · ${esc(b.license || 'CC BY-NC-SA 4.0')}`
+                : b.license_type === 'public_statute'
+                  ? '公开法律文本'
+                  : '版权元数据 · canonical_reference';
             return `<div class="tb-item">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                 <strong>${esc(b.title)}</strong>
                 <div style="display:flex;gap:5px">
-                  <span class="pill ${isOer ? 'teal' : ''}">${isOer ? `OER · ${esc(b.license || 'CC BY')}` : '版权元数据 · canonical_reference'}</span>
-                  <span class="pill">${b.language === 'zh' ? '中文' : 'EN'}</span>
+                  <span class="pill ${isOpen ? 'teal' : ''}">${badgeText}</span>
+                  <span class="pill">${b.language === 'zh' ? '中文' : (b.language === 'de' ? 'DE' : 'EN')}</span>
                 </div>
               </div>
               <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')} · <code>${esc(b.work_id)}</code>${b.oer_url ? ` · <a href="${esc(b.oer_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">开放原文 ↗</a>` : ''}</div>
@@ -276,14 +283,21 @@ async function renderDetail() {
       </div>` : '';
     content.innerHTML = (anchorHtml || refMap.size) ? `
       ${anchorHtml}
-      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference vs open_oer）</b>经典商业教材仅作为主题导读指引，零伪造页码、定理号或法条编号；标有 <code>OER</code> 的条目为 CC BY / CC BY-SA 开放许可资源。<code>human_verified = 0</code>。</div>
+      <div class="kp-meta-box cond" style="margin-bottom:12px"><b>引用口径声明（canonical_reference vs open_licensed）</b>经典商业教材仅作为主题导读指引，零伪造页码、定理号或法条编号；开放资源明确区分 <code>CC BY / CC BY-SA</code>（可商用）与 <code>CC BY-NC-SA</code>（非商用，如 OpenStax 与 MIT OCW）及公开法律文本。<code>human_verified = 0</code>。</div>
       ${[...refMap.entries()].map(([wid, locs]) => {
         const b = m.textbookById.get(wid) || { title: wid, authors: [], edition: '' };
-        const isOer = b.license_type === 'open_oer';
+        const isOpen = b.license_type === 'open_cc_by_sa' || b.license_type === 'open_oer_nc' || b.license_type === 'public_statute';
+        const refBadge = b.license_type === 'open_cc_by_sa'
+          ? `OER · ${esc(b.license || 'CC BY')}`
+          : b.license_type === 'open_oer_nc'
+            ? `OER (NC) · ${esc(b.license || 'CC BY-NC-SA 4.0')}`
+            : b.license_type === 'public_statute'
+              ? '公开法律文本'
+              : 'canonical_reference';
         return `<div class="tb-item">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
             <strong>${esc(b.title)}</strong>
-            <span class="pill ${isOer ? 'teal' : ''}">${isOer ? `OER · ${esc(b.license || 'CC BY')}` : 'canonical_reference'}</span>
+            <span class="pill ${isOpen ? 'teal' : ''}">${refBadge}</span>
           </div>
           <div class="tb-sub">${esc((b.authors || []).join(', '))} · ${esc(b.edition || '')}${b.oer_url ? ` · <a href="${esc(b.oer_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:600">开放原文 ↗</a>` : ''}</div>
           <div style="font-size:12px;color:var(--teal-dark);margin-top:6px"><b>导读主题：</b>${[...locs].map(esc).join('；')}</div>

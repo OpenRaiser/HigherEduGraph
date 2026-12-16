@@ -7,11 +7,11 @@ import { InvertedIndex } from '../web/core/bm25.mjs';
 import { verifyPublicSite, verifyReleaseArchive } from './verify-public-site.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const version = '1.1.0';
+const version = '1.2.0';
 const source = path.join(root, `data/open/v${version}`);
 const out = path.join(root, 'dist');
 
-// Auto-verify & unpack compressed archive if data/open/v1.0.0 is absent (e.g. fresh clone)
+// Auto-verify & unpack compressed archive if data/open/v1.2.0 is absent (e.g. fresh clone)
 try {
   await stat(path.join(source, 'manifest.json'));
 } catch (error) {

@@ -20,12 +20,12 @@ test.before(async () => {
   model = new HigherEduGraphModel(manifest, graph, searchJson, textbooks, download);
 });
 
-test('loads all 10 disciplines, 123 branches, 3,681 concepts, and 327 textbooks', () => {
+test('loads all 10 disciplines, 123 branches, 3,673 concept views, and 327 textbooks', () => {
   assert.equal(model.manifest.disciplines.length, 10);
   assert.equal(model.branches.size, 123);
-  assert.equal(model.nodes.length, 3681);
+  assert.equal(model.nodes.length, 3673);
   assert.equal(model.textbooks.length, 327);
-  assert.equal(model.edges.length, 4599);
+  assert.equal(model.edges.length, 4578);
 });
 
 test('BM25 and bilingual search find expected concepts across disciplines', () => {

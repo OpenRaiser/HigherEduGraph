@@ -2,7 +2,7 @@
 import { HigherEduGraphEngine, DISCIPLINE_NAMES } from './engine.mjs';
 
 function usage() {
-  console.log(`HigherEduGraph CLI (v1.0.0 — zero-dependency local query tool)
+  console.log(`HigherEduGraph CLI (v1.2.0 — zero-dependency local query tool)
 
 Usage:
   npm run query -- search <query> [--discipline <slug>] [--tier <tier>] [--limit <n>] [--json]

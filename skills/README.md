@@ -1,6 +1,6 @@
 # HigherEduGraph Agent Skills
 
-Bundled Agent Skills compatible with **Claude Code**, **Codex**, and any MCP-capable coding/research agent. All skills operate strictly on the local SHA-256-verified HigherEduGraph `v1.0.0` graph via the zero-dependency stdio MCP server (`scripts/mcp.mjs`).
+Bundled Agent Skills compatible with **Claude Code**, **Codex**, and any MCP-capable coding/research agent. All skills operate strictly on the local SHA-256-verified HigherEduGraph `v1.2.0` graph via the zero-dependency stdio MCP server (`scripts/mcp.mjs`).
 
 | Skill | Purpose |
 |---|---|
