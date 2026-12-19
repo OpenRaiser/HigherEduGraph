@@ -28,24 +28,24 @@
 <table>
   <tr>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.png" alt="全十科知识全景视图" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.webp" alt="全十科知识全景视图" width="100%" /></a><br />
       <strong>1. <a href="https://openraiser.github.io/HigherEduGraph/#/overview">十学科跨科先修星图</a>（<code>#/overview</code>）</strong><br />
       <sub>交互式十学科跨科流向星图（184 条桥：4 强 + 180 推荐）、右侧实时桥边检视面板、左侧 123 分支大纲与四层级比例彩条。</sub>
     </td>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.png" alt="学科与规范分支下钻视图" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.webp" alt="学科与规范分支下钻视图" width="100%" /></a><br />
       <strong>2. <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics">学科内分支先修脉络图</a>（<code>#/discipline/mathematics</code>）</strong><br />
       <sub>三阶段分支课程先修流向 SVG（悬停高亮上下游分支）、四学术层级筛选与一键下钻。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.png" alt="交互式先修 DAG 与方法适用边界反例面板" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.webp" alt="交互式先修 DAG 与方法适用边界反例面板" width="100%" /></a><br />
       <strong>3. <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform">分层卡片流 DAG 与公式排版</a>（<code>#/concept/...</code>）</strong><br />
       <sub>零重叠分层卡片流 DAG（实线强先修 / 虚线推荐 / 跨科桥学科徽章 / 快捷键 <code>F</code> 专注）+ 内置数学公式排版与边界反例卡片。</sub>
     </td>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.png" alt="真实子图 Hero 与可校验下载页" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.webp" alt="真实子图 Hero 与可校验下载页" width="100%" /></a><br />
       <strong>4. <a href="https://openraiser.github.io/HigherEduGraph/#/about">卡片流 Hero 与治理下载页</a>（<code>#/about</code>）</strong><br />
       <sub>以傅里叶变换为中心的交互式卡片流邻域 SVG、论文级架构与分布配图、SHA-256 校验数据包下载与透明治理说明。</sub>
     </td>
@@ -90,7 +90,7 @@ npm --prefix HigherEduGraph run setup:agent -- --all --write
 传统高校课程图谱往往只停留在“概念名称 + 章节目录”。但在大学教学、科研推导与大模型推理中，真正的错误很少源于“没听过某个定理的名字”，而往往源于**越过方法的适用条件盲目套用**，或**漏掉了底层的隐性先修依赖**。
 
 <p align="center">
-  <img src="web/assets/figure-architecture.png" alt="平铺大纲与 HigherEduGraph v1.2.0 四层架构对比图" width="96%" />
+  <img src="web/assets/figure-architecture.webp" alt="平铺大纲与 HigherEduGraph v1.2.0 四层架构对比图" width="96%" />
   <br />
   <sub><em>Figure 1. 零环强先修 DAG 与一级方法适用边界防止静默误用：对比传统平铺大纲与 HigherEduGraph v1.2.0 跨 Web Atlas / CLI / MCP / SDK 的结构化运行时（automated_reviewed，human_verified = 0；含企鹅示意插画）。</em></sub>
 </p>
@@ -204,7 +204,7 @@ npm run verify                 # 构建 + 单元/MCP/跨端一致测试 + 10/10 
 ## 数据规模与十学科分布（`v1.2.0`）
 
 <p align="center">
-  <img src="web/assets/figure-landscape.png" alt="十学科四层级分布与跨学科先修桥气泡矩阵" width="96%" />
+  <img src="web/assets/figure-landscape.webp" alt="十学科四层级分布与跨学科先修桥气泡矩阵" width="96%" />
   <br />
   <sub><em>Figure 2. 十个高校学科在四个学术层级的分布与 184 条跨学科定向先修桥（4 条去冗余强先修桥 + 180 条推荐桥）。</em></sub>
 </p>

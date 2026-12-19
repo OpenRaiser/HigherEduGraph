@@ -61,7 +61,7 @@ export async function verifyPublicSite(root = fileURLToPath(new URL('../dist/', 
   const allowed = new Set([
     'index.html', '404.html', 'styles.css', 'app.mjs', 'model.mjs', 'network.mjs', 'overview.mjs', 'hero.mjs', 'viz.mjs',
     '.nojekyll', 'LICENSE', 'LICENSE-DATA', 'DATA_CARD.md',
-    'assets/favicon.svg', 'assets/figure-architecture.png', 'assets/figure-landscape.png',
+    'assets/favicon.svg', 'assets/figure-architecture.webp', 'assets/figure-landscape.webp',
     'core/bm25.mjs', 'core/tokenize.mjs', 'core/math-format.mjs',
     'data/graph.json', 'data/search.json', 'data/textbooks.json', 'data/anchors.json', 'data/alignment.json', 'data/manifest.json', 'data/download.json',
     `downloads/higher-edugraph-v${version}.tar.gz`,

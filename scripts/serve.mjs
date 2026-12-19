@@ -15,6 +15,7 @@ const mime = {
   '.json': 'application/json; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.gz': 'application/gzip',
   '.sha256': 'text/plain; charset=utf-8',

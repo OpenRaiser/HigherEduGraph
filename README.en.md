@@ -28,24 +28,24 @@ Explore the live **[HigherEduGraph Unified Atlas](https://openraiser.github.io/H
 <table>
   <tr>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.png" alt="Unified Ten-Discipline Atlas Overview" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><img src="docs/assets/preview-atlas-overview.webp" alt="Unified Ten-Discipline Atlas Overview" width="100%" /></a><br />
       <strong>1. <a href="https://openraiser.github.io/HigherEduGraph/#/overview">Interactive Cross-Discipline Constellation</a> (<code>#/overview</code>)</strong><br />
       <sub>10-discipline chord constellation for all 184 cross-discipline bridges (4 non-duplicated hard + 180 recommended), persistent 123-branch Spine, and 4-tier color bars.</sub>
     </td>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.png" alt="Discipline and Canonical Branch Drill-Down" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics"><img src="docs/assets/preview-discipline-branch.webp" alt="Discipline and Canonical Branch Drill-Down" width="100%" /></a><br />
       <strong>2. <a href="https://openraiser.github.io/HigherEduGraph/#/discipline/mathematics">Discipline Branch Curriculum Map</a> (<code>#/discipline/mathematics</code>)</strong><br />
       <sub>Interactive 3-stage branch dependency flow SVG (hover to spotlight upstream/downstream branches), tier filtering, and one-click drill-down.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.png" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform"><img src="docs/assets/preview-concept-boundaries.webp" alt="Interactive Prerequisite DAG and Boundary/Counterexample Cards" width="100%" /></a><br />
       <strong>3. <a href="https://openraiser.github.io/HigherEduGraph/#/concept/view.mathematics.fourier-transform">Layered Card-Flow DAG &amp; Typeset Formulas</a> (<code>#/concept/...</code>)</strong><br />
       <sub>Collision-free layered prerequisite flow (hard vs. recommended, cross-discipline badges, Focus Mode <code>F</code>) + built-in math typography &amp; boundary/counterexample cards.</sub>
     </td>
     <td width="50%">
-      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.png" alt="Live Interactive Hero Network and Verified Download" width="100%" /></a><br />
+      <a href="https://openraiser.github.io/HigherEduGraph/#/about"><img src="docs/assets/preview-about-hero.webp" alt="Live Interactive Hero Network and Verified Download" width="100%" /></a><br />
       <strong>4. <a href="https://openraiser.github.io/HigherEduGraph/#/about">Card-Flow Hero &amp; Verified Release</a> (<code>#/about</code>)</strong><br />
       <sub>Interactive Fourier-Transform neighborhood SVG, award-paper style architecture &amp; landscape figures, SHA-256 verified archive download, and governance disclosures.</sub>
     </td>
@@ -90,7 +90,7 @@ Also supports `npx skills add OpenRaiser/HigherEduGraph`, or scoped flags `--cla
 Most university course graphs stop at topic titles. When teaching, solving advanced problems, or grounding scientific AI agents, mistakes rarely happen because an agent does not know the name of a theorem — they happen because it **applies a method outside its validity conditions** or **skips a hidden mathematical prerequisite**.
 
 <p align="center">
-  <img src="web/assets/figure-architecture.png" alt="Flat topic list vs. HigherEduGraph v1.2.0 architecture" width="96%" />
+  <img src="web/assets/figure-architecture.webp" alt="Flat topic list vs. HigherEduGraph v1.2.0 architecture" width="96%" />
   <br />
   <sub><em>Figure 1. Grounded prerequisite DAGs and first-class method boundaries prevent silent misapplication across Web Atlas, CLI, MCP, and SDKs (v1.2.0; automated_reviewed, human_verified = 0; includes bundled penguin illustrations).</em></sub>
 </p>
@@ -204,7 +204,7 @@ npm run verify                 # build + unit/MCP/parity tests + 10/10 eval + al
 ## Dataset Scale & Discipline Coverage (`v1.2.0`)
 
 <p align="center">
-  <img src="web/assets/figure-landscape.png" alt="Ten-discipline academic tier distribution and cross-discipline prerequisite bridges" width="96%" />
+  <img src="web/assets/figure-landscape.webp" alt="Ten-discipline academic tier distribution and cross-discipline prerequisite bridges" width="96%" />
   <br />
   <sub><em>Figure 2. Ten university disciplines span four academic tiers and connect through 184 directed cross-discipline bridges (4 non-duplicated hard + 180 recommended).</em></sub>
 </p>
