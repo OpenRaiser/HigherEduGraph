@@ -54,6 +54,31 @@
 
 ---
 
+## 在你的 AI 助手中使用
+
+<p>
+  <img src="docs/assets/icons/claudecode-color.svg" width="18" height="18" alt="Claude Code" /> <b>Claude Code</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/codex-color.svg" width="18" height="18" alt="Codex" /> <b>Codex</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/deepseek-color.svg" width="18" height="18" alt="DSH" /> <b>DSH</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/antigravity-color.svg" width="18" height="18" alt="AGY" /> <b>AGY</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/workbuddy-color.svg" width="18" height="18" alt="WorkBuddy" /> <b>WorkBuddy</b>
+</p>
+
+直接把下面这句话发给你的 Agent 即可自动接入（仅需 Node.js `≥ 20.11`，无需 `npm install`、免 API Key）：
+
+> 帮我把 `https://github.com/OpenRaiser/HigherEduGraph` 克隆到本地，按仓库说明配好 MCP 和 Skills，测通后告诉我。
+
+也可以手动命令行安装（默认 dry-run 预览，加 `--write` 写入配置，或 `--print-config` 打印 JSON/TOML）：
+
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/HigherEduGraph.git
+npm --prefix HigherEduGraph run setup:agent -- --all --write
+```
+
+也支持 `npx skills add OpenRaiser/HigherEduGraph`，或按需传 `--claude --write` / `--codex --write` / `--project --write`（详见下方 [5 个 MCP 工具与 3 个内置技能](#接入-claude-code-与-codexmcp--agent-skills)）。
+
+---
+
 ## 为什么做 HigherEduGraph？
 
 传统高校课程图谱往往只停留在“概念名称 + 章节目录”。但在大学教学、科研推导与大模型推理中，真正的错误很少源于“没听过某个定理的名字”，而往往源于**越过方法的适用条件盲目套用**，或**漏掉了底层的隐性先修依赖**。

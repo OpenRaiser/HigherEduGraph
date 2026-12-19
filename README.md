@@ -54,6 +54,31 @@ Explore the live **[HigherEduGraph Unified Atlas](https://openraiser.github.io/H
 
 ---
 
+## Use in Your AI Agent
+
+<p>
+  <img src="docs/assets/icons/claudecode-color.svg" width="18" height="18" alt="Claude Code" /> <b>Claude Code</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/codex-color.svg" width="18" height="18" alt="Codex" /> <b>Codex</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/deepseek-color.svg" width="18" height="18" alt="DSH" /> <b>DSH</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/antigravity-color.svg" width="18" height="18" alt="AGY" /> <b>AGY</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/workbuddy-color.svg" width="18" height="18" alt="WorkBuddy" /> <b>WorkBuddy</b>
+</p>
+
+Just send this prompt to your agent (requires Node.js `≥ 20.11`, no `npm install` or API key):
+
+> Clone `https://github.com/OpenRaiser/HigherEduGraph`, set up its MCP server and skills following the repo instructions, and verify it works.
+
+Or install manually via CLI (dry-run by default; pass `--write` to apply, or `--print-config` to print JSON/TOML):
+
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/HigherEduGraph.git
+npm --prefix HigherEduGraph run setup:agent -- --all --write
+```
+
+Also supports `npx skills add OpenRaiser/HigherEduGraph`, or scoped flags `--claude --write` / `--codex --write` / `--project --write` (see [5 MCP tools & 3 skills](#connect-to-claude-code--codex-mcp--agent-skills) below).
+
+---
+
 ## Why HigherEduGraph?
 
 Most university course graphs stop at topic titles. When teaching, solving advanced problems, or grounding scientific AI agents, mistakes rarely happen because an agent does not know the name of a theorem — they happen because it **applies a method outside its validity conditions** or **skips a hidden mathematical prerequisite**.
