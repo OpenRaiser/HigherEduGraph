@@ -1,7 +1,5 @@
 import { HigherEduGraphModel, DISCIPLINES, TIERS, KP_KINDS } from './model.mjs';
-import { NetworkView } from './network.mjs';
 import { renderSpine, renderOverviewStage, renderDisciplineStage, renderBranchStage } from './overview.mjs';
-import { renderHeroNetwork } from './hero.mjs';
 import { formatMathText } from './core/math-format.mjs';
 
 const $ = id => document.getElementById(id);
@@ -114,10 +112,51 @@ function renderBreadcrumb() {
   $('zoom-crumb').innerHTML = parts.join('');
 }
 
-function renderGraph() {
+let metaPromise = null;
+function ensureMetaLoaded() {
+  if (!metaPromise) {
+    metaPromise = Promise.all([
+      fetchJson('data/textbooks.json'),
+      fetchJson('data/download.json'),
+      fetchJson('data/anchors.json').catch(() => []),
+      fetchJson('data/alignment.json').catch(() => null),
+    ]).then(([textbooks, download, anchors, alignment]) => {
+      state.model.attachMeta({ textbooks, download, anchors, alignment });
+    });
+  }
+  return metaPromise;
+}
+
+let searchPromise = null;
+function ensureSearchLoaded() {
+  if (state.model?.searchIndex) return Promise.resolve(state.model.searchIndex);
+  if (!searchPromise) {
+    searchPromise = fetchJson('data/search.json')
+      .then(json => state.model.attachSearchIndex(json))
+      .catch(() => null);
+  }
+  return searchPromise;
+}
+
+let networkPromise = null;
+async function ensureNetwork() {
+  if (state.network) return state.network;
+  if (!networkPromise) {
+    networkPromise = import('./network.mjs').then(({ NetworkView }) => {
+      state.network = new NetworkView($('network'), key => navigate(`#/concept/${encodeURIComponent(key)}`), $('graph-tooltip'));
+      return state.network;
+    });
+  }
+  return networkPromise;
+}
+
+let aboutRendered = false;
+
+async function renderGraph() {
   const m = state.model;
   const focus = m.byKey.get(state.selectedKey);
   if (!focus) return;
+  const net = await ensureNetwork();
   $('graph-title').textContent = `${focus.name} · 先修关系图谱`;
   const sub = m.neighborhood(focus.key, {
     direction: state.direction,
@@ -129,7 +168,7 @@ function renderGraph() {
   const recCnt = sub.edges.length - hardCnt;
   const bridges = sub.edges.filter(e => e.scope === 'cross_discipline_bridge').length;
   $('graph-status').textContent = `${sub.nodes.length} 概念 · ${hardCnt} 强先修 + ${recCnt} 推荐${bridges ? `（含 ${bridges} 跨科桥）` : ''}`;
-  state.network.render(sub);
+  net.render(sub);
 }
 
 async function renderTextbookDirectory() {
@@ -138,7 +177,7 @@ async function renderTextbookDirectory() {
   const focus = m.byKey.get(state.selectedKey);
   const disc = focus ? focus.discipline : 'mathematics';
   stage.innerHTML = `<div style="padding:20px;color:var(--muted)">正在加载 ${esc(DISCIPLINES[disc] || disc)} 闭集经典教材目录…</div>`;
-  const shard = await m.loadDisciplineShard(disc, fetchJson);
+  const [shard] = await Promise.all([m.loadDisciplineShard(disc, fetchJson), ensureMetaLoaded()]);
   const books = m.textbooks.filter(t => t.discipline === disc);
   const byBranch = new Map();
   for (const b of books) {
@@ -353,7 +392,10 @@ function renderPathDialog() {
   });
 }
 
-function renderAbout() {
+async function renderAbout() {
+  if (aboutRendered) return;
+  const [{ renderHeroNetwork }] = await Promise.all([import('./hero.mjs'), ensureMetaLoaded()]);
+  aboutRendered = true;
   const c = state.model.manifest.counts;
   const dl = state.model.download;
   $('about-stats').innerHTML = [
@@ -361,7 +403,7 @@ function renderAbout() {
     [fmt(c.canonical_branches), '规范二级学科分支'],
     [fmt(c.views_total), '精修概念视图'],
     [fmt(c.keypoints_total), '含边界/反例要点'],
-    [fmt(c.hard_prerequisite_edges), '零环强先修 (+302 推荐)'],
+    [fmt(c.hard_prerequisite_edges), '零环强先修 (+303 推荐)'],
     [fmt(c.textbooks), '闭集经典教材导读'],
   ].map(([num, lbl]) => `<div><strong>${num}</strong><span>${lbl}</span></div>`).join('');
 
@@ -385,7 +427,7 @@ function toggleFocusMode(force) {
   $('toggle-focus').setAttribute('aria-pressed', String(state.focusMode));
   $('toggle-focus').classList.toggle('active', state.focusMode);
   if (state.route.view === 'concept' && state.centerMode === 'network') {
-    setTimeout(() => state.network.fit(), 60);
+    setTimeout(() => state.network?.fit(), 60);
   }
 }
 
@@ -400,7 +442,10 @@ async function applyRoute() {
   $('nav-concept').classList.toggle('active', r.view === 'concept');
   $('nav-about').classList.toggle('active', isAbout);
 
-  if (isAbout) return;
+  if (isAbout) {
+    await renderAbout();
+    return;
+  }
 
   if (r.view === 'concept') {
     const key = (r.concept && state.model.byKey.has(r.concept)) ? r.concept : (state.selectedKey || state.model.manifest.defaultKey);
@@ -410,8 +455,10 @@ async function applyRoute() {
     $('explorer').hidden = false;
     renderSpine($('atlas-spine'), state.model, { ...r, concept: key }, navigate);
     renderBreadcrumb();
-    if (state.centerMode === 'network') renderGraph();
-    else await renderTextbookDirectory();
+    await Promise.all([
+      ensureMetaLoaded(),
+      state.centerMode === 'network' ? renderGraph() : renderTextbookDirectory(),
+    ]);
     await renderDetail();
   } else {
     $('explorer').hidden = true;
@@ -419,6 +466,7 @@ async function applyRoute() {
     renderSpine($('atlas-spine'), state.model, r, navigate);
     renderBreadcrumb();
     if (r.view === 'discipline' && r.discipline) {
+      await ensureMetaLoaded();
       renderDisciplineStage($('atlas-stage'), state.model, r.discipline, state.tierFilter, navigate);
     } else if (r.view === 'branch' && r.discipline && r.branch) {
       renderBranchStage($('atlas-stage'), state.model, r.discipline, r.branch, state.tierFilter, navigate);
@@ -449,8 +497,14 @@ function bindEvents() {
       };
     });
   };
-  inp.addEventListener('input', paintSuggest);
-  inp.addEventListener('focus', paintSuggest);
+  inp.addEventListener('input', () => {
+    paintSuggest();
+    if (!state.model.searchIndex) ensureSearchLoaded().then(() => { if (inp.value.trim()) paintSuggest(); });
+  });
+  inp.addEventListener('focus', () => {
+    ensureSearchLoaded();
+    paintSuggest();
+  });
   document.addEventListener('click', ev => {
     if (!ev.target.closest('.header-search-wrap')) sug.hidden = true;
   });
@@ -472,9 +526,9 @@ function bindEvents() {
   });
   $('strength').onchange = e => { state.strength = e.target.value; renderGraph(); };
   $('depth').onchange = e => { state.depth = Number(e.target.value); renderGraph(); };
-  $('zoom-in').onclick = () => state.network.scale(1.2);
-  $('zoom-out').onclick = () => state.network.scale(1 / 1.2);
-  $('zoom-fit').onclick = () => state.network.fit();
+  $('zoom-in').onclick = () => state.network?.scale(1.2);
+  $('zoom-out').onclick = () => state.network?.scale(1 / 1.2);
+  $('zoom-fit').onclick = () => state.network?.fit();
 
   document.querySelectorAll('#detail-tabs button').forEach(btn => {
     btn.onclick = () => {
@@ -605,24 +659,23 @@ function bindEvents() {
 
 async function boot() {
   try {
-    const [manifest, graph, searchJson, textbooks, download, anchors, alignment] = await Promise.all([
+    const [manifest, graph] = await Promise.all([
       fetchJson('data/manifest.json'),
       fetchJson('data/graph.json'),
-      fetchJson('data/search.json'),
-      fetchJson('data/textbooks.json'),
-      fetchJson('data/download.json'),
-      fetchJson('data/anchors.json').catch(() => []),
-      fetchJson('data/alignment.json').catch(() => null),
     ]);
-    state.model = new HigherEduGraphModel(manifest, graph, searchJson, textbooks, download, anchors, alignment);
-    state.network = new NetworkView($('network'), key => navigate(`#/concept/${encodeURIComponent(key)}`), $('graph-tooltip'));
+    state.model = new HigherEduGraphModel(manifest, graph);
     state.selectedKey = manifest.defaultKey || state.model.nodes[0].key;
     $('header-stat').textContent = `v${manifest.graph_version} · ${fmt(manifest.counts.views_total)} 概念`;
 
-    renderAbout();
     bindEvents();
     $('loading').hidden = true;
     await applyRoute();
+
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 600));
+    idle(() => {
+      ensureMetaLoaded();
+      ensureSearchLoaded();
+    });
   } catch (err) {
     $('loading-text').textContent = `加载失败：${err.message}（请通过 HTTP 服务访问，勿直接双击 HTML）`;
   }

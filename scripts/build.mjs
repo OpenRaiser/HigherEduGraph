@@ -149,6 +149,13 @@ for (const d of manifest.disciplines) {
 if (kpTotal !== manifest.counts.keypoints_total) throw new Error('keypoints_total mismatch');
 
 // Compact graph + BM25 search index + textbooks + manifest
+const disciplines = manifest.disciplines;
+const discIndex = new Map(disciplines.map((d, i) => [d, i]));
+const tiers = ['undergrad_intro', 'undergrad_core', 'grad_foundational', 'research_bridge'];
+const tierIndex = new Map(tiers.map((t, i) => [t, i]));
+const branches = [...new Set(allViews.map(v => v.canonical_branch))];
+const branchIndex = new Map(branches.map((b, i) => [b, i]));
+
 const lightNodes = allViews.map(v => ({
   key: v.view_id,
   concept_key: v.concept_key,
@@ -161,7 +168,29 @@ const lightNodes = allViews.map(v => ({
   hard_in: v.hard_in_degree || 0,
   hard_out: v.hard_out_degree || 0,
 }));
-await writeJson('data/graph.json', { nodes: lightNodes, edges: compactEdges });
+const packedNodes = lightNodes.map(n => {
+  const row = [
+    n.key,
+    n.concept_key,
+    n.name,
+    n.name_en,
+    discIndex.get(n.discipline),
+    branchIndex.get(n.branch),
+    tierIndex.get(n.tier),
+    n.hard_in,
+    n.hard_out,
+  ];
+  if (n.aliases.length) row.push(n.aliases);
+  return row;
+});
+await writeJson('data/graph.json', {
+  v: 2,
+  disciplines,
+  branches,
+  tiers,
+  nodes: packedNodes,
+  edges: compactEdges,
+});
 
 const index = new InvertedIndex();
 for (const n of lightNodes) {

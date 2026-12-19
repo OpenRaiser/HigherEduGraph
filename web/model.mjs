@@ -39,22 +39,39 @@ export const KP_KINDS = {
   concept: '核心要点',
 };
 
+const ZH_COLLATOR = new Intl.Collator('zh-CN');
+
 export class HigherEduGraphModel {
-  constructor(manifest, graph, searchJson, textbooks, download, anchors = [], alignment = null) {
+  constructor(manifest, graph, searchJson = null, textbooks = [], download = null, anchors = [], alignment = null) {
     this.manifest = manifest;
     this.download = download;
-    this.textbooks = textbooks;
-    this.textbookById = new Map(textbooks.map(t => [t.work_id, t]));
-    this.anchors = anchors || [];
+    this.textbooks = [];
+    this.textbookById = new Map();
+    this.anchors = [];
     this.anchorsByKey = new Map();
-    for (const a of this.anchors) {
-      if (!this.anchorsByKey.has(a.view_id)) this.anchorsByKey.set(a.view_id, []);
-      this.anchorsByKey.get(a.view_id).push(a);
+    this.alignment = null;
+    this.attachMeta({ textbooks, download, anchors, alignment });
+
+    if (graph.v === 2 && Array.isArray(graph.disciplines)) {
+      const { disciplines, branches, tiers } = graph;
+      this.nodes = graph.nodes.map((r, id) => ({
+        id,
+        key: r[0],
+        concept_key: r[1],
+        name: r[2],
+        name_en: r[3],
+        discipline: disciplines[r[4]],
+        branch: branches[r[5]],
+        tier: tiers[r[6]],
+        hard_in: r[7],
+        hard_out: r[8],
+        aliases: r[9] || [],
+      }));
+    } else {
+      this.nodes = graph.nodes.map((n, id) => ({ ...n, id }));
     }
-    this.alignment = alignment || null;
-    this.nodes = graph.nodes.map((n, id) => ({ ...n, id }));
     this.byKey = new Map(this.nodes.map(n => [n.key, n]));
-    this.searchIndex = InvertedIndex.deserialize(searchJson);
+    this.searchIndex = searchJson ? InvertedIndex.deserialize(searchJson) : null;
 
     // Adjacency lists: edges = [fromId, toId, strengthCode (0=hard, 1=recommended), scopeCode (0=intra, 1=bridge), rationale]
     this.prereqsOf = new Map();
@@ -84,10 +101,34 @@ export class HigherEduGraphModel {
       this.branches.get(k).nodes.push(n);
     }
     for (const b of this.branches.values()) {
-      b.nodes.sort((a, c) => (TIER_ORDER[a.tier] - TIER_ORDER[c.tier]) || a.name.localeCompare(c.name, 'zh-CN'));
+      b.nodes.sort((a, c) => (TIER_ORDER[a.tier] - TIER_ORDER[c.tier]) || ZH_COLLATOR.compare(a.name, c.name));
     }
 
     this.shardCache = new Map();
+  }
+
+  attachSearchIndex(searchJson) {
+    if (searchJson && !this.searchIndex) {
+      this.searchIndex = InvertedIndex.deserialize(searchJson);
+    }
+    return this.searchIndex;
+  }
+
+  attachMeta({ textbooks, download, anchors, alignment } = {}) {
+    if (Array.isArray(textbooks)) {
+      this.textbooks = textbooks;
+      this.textbookById = new Map(textbooks.map(t => [t.work_id, t]));
+    }
+    if (download !== undefined && download !== null) this.download = download;
+    if (Array.isArray(anchors)) {
+      this.anchors = anchors;
+      this.anchorsByKey = new Map();
+      for (const a of anchors) {
+        if (!this.anchorsByKey.has(a.view_id)) this.anchorsByKey.set(a.view_id, []);
+        this.anchorsByKey.get(a.view_id).push(a);
+      }
+    }
+    if (alignment !== undefined && alignment !== null) this.alignment = alignment;
   }
 
   async loadDisciplineShard(discipline, fetchJson) {
@@ -105,7 +146,7 @@ export class HigherEduGraphModel {
         .slice(0, limit);
     }
     const qLow = q.toLowerCase();
-    const bm25Hits = bm25Search(this.searchIndex, q, { limit: 300 }).items || [];
+    const bm25Hits = this.searchIndex ? (bm25Search(this.searchIndex, q, { limit: 300 }).items || []) : [];
     const scoreMap = new Map();
     for (const h of bm25Hits) {
       const node = this.byKey.get(h.key);
