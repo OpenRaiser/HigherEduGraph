@@ -31,7 +31,7 @@ function inlineMd(s) {
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
       if (href === 'README.md') return `<a href="/readme">${label}</a>`;
-      if (href === 'README.zh-CN.md') return `<a href="/readme-zh">${label}</a>`;
+      if (href === 'README.en.md') return `<a href="/readme-en">${label}</a>`;
       return `<a href="/repo/${href}">${label}</a>`;
     });
 }
@@ -41,7 +41,7 @@ function renderMarkdown(md) {
   // Rewrite relative asset/doc links inside embedded HTML tags for /repo/ preview
   const rewritten = md
     .replace(/src="(docs\/assets\/|web\/assets\/)/g, 'src="/repo/$1')
-    .replace(/href="README\.zh-CN\.md"/g, 'href="/readme-zh"')
+    .replace(/href="README\.en\.md"/g, 'href="/readme-en"')
     .replace(/href="README\.md"/g, 'href="/readme"')
     .replace(/href="(DATA_CARD\.md|LICENSE-DATA|LICENSE|package\.json)"/g, 'href="/repo/$1"');
 
@@ -168,8 +168,8 @@ function readmePage(title, bodyHtml, isZh) {
 <div class="topbar">
   <div class="tabs">
     <strong>HigherEduGraph README 预览</strong>
-    <a href="/readme" class="${!isZh ? 'active' : ''}">README.md (English)</a>
-    <a href="/readme-zh" class="${isZh ? 'active' : ''}">README.zh-CN.md (简体中文)</a>
+    <a href="/readme" class="${isZh ? 'active' : ''}">README.md (简体中文)</a>
+    <a href="/readme-en" class="${!isZh ? 'active' : ''}">README.en.md (English)</a>
   </div>
   <a href="/HigherEduGraph/#/overview">打开交互式知识全景 ↗</a>
 </div>
@@ -181,12 +181,12 @@ http.createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
 
-    if (pathname === '/readme' || pathname === '/readme-zh') {
-      const isZh = pathname === '/readme-zh';
-      const mdPath = path.join(repoRoot, isZh ? 'README.zh-CN.md' : 'README.md');
+    if (pathname === '/readme' || pathname === '/readme-zh' || pathname === '/readme-en') {
+      const isEn = pathname === '/readme-en';
+      const mdPath = path.join(repoRoot, isEn ? 'README.en.md' : 'README.md');
       const md = await readFile(mdPath, 'utf8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      return res.end(readmePage(isZh ? 'README.zh-CN.md' : 'README.md', renderMarkdown(md), isZh));
+      return res.end(readmePage(isEn ? 'README.en.md' : 'README.md', renderMarkdown(md), !isEn));
     }
 
     if (pathname.startsWith('/repo/')) {
