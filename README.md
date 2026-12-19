@@ -75,7 +75,13 @@ git clone --depth 1 https://github.com/OpenRaiser/HigherEduGraph.git
 npm --prefix HigherEduGraph run setup:agent -- --all --write
 ```
 
-也支持 `npx skills add OpenRaiser/HigherEduGraph`，或按需传 `--claude --write` / `--codex --write` / `--project --write`（详见下方 [5 个 MCP 工具与 3 个内置技能](#接入-claude-code-与-codexmcp--agent-skills)）。
+也支持 `npx skills add OpenRaiser/HigherEduGraph`，或按需传 `--claude --write` / `--codex --write` / `--project --write`。
+
+**内置 5 个 MCP 工具**：`heg_search` · `heg_get_concept` · `heg_check_boundaries` · `heg_learning_path` · `heg_diagnose_gaps`（另附 3 个内置技能：`higher-edugraph` / `higher-ed-boundary-audit` / `higher-ed-prereq-planner`，详见下方 [MCP 工具与技能详情](#接入-claude-code-与-codexmcp--agent-skills)）。
+
+**示例提示词**：
+- **核查定理适用边界与反例防误用**：*「我想用中心极限定理近似 `Binomial(30, 0.001)` 的尾部概率，先查一下中心极限定理的适用条件、边界假设和典型反例，告诉我 `n = 30` 在这里为什么会失效以及该换什么方法。」*
+- **多目标共享根前置诊断与补学规划**：*「我已经学过一元微积分，但同时卡在热传导方程和波动方程上。帮我找出它们共同缺失的底层强先修根概念，并按零环强先修 DAG 排一份两周补学顺序。」*
 
 ---
 

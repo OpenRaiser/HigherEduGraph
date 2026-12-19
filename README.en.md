@@ -75,7 +75,13 @@ git clone --depth 1 https://github.com/OpenRaiser/HigherEduGraph.git
 npm --prefix HigherEduGraph run setup:agent -- --all --write
 ```
 
-Also supports `npx skills add OpenRaiser/HigherEduGraph`, or scoped flags `--claude --write` / `--codex --write` / `--project --write` (see [5 MCP tools & 3 skills](#connect-to-claude-code--codex-mcp--agent-skills) below).
+Also supports `npx skills add OpenRaiser/HigherEduGraph`, or scoped flags `--claude --write` / `--codex --write` / `--project --write`.
+
+**5 Built-in MCP Tools**: `heg_search` · `heg_get_concept` · `heg_check_boundaries` · `heg_learning_path` · `heg_diagnose_gaps` (plus 3 bundled skills: `higher-edugraph` / `higher-ed-boundary-audit` / `higher-ed-prereq-planner`; see [MCP tools & skills](#connect-to-claude-code--codex-mcp--agent-skills) below).
+
+**Example Prompts**:
+- **Audit theorem validity conditions & counterexamples**: *"Before I apply the Central Limit Theorem to a `Binomial(30, 0.001)` tail probability, check its validity conditions, boundary assumptions, and counterexamples — explain why `n = 30` fails here and what to use instead."*
+- **Diagnose shared unmet roots & plan catch-up**: *"I know single-variable calculus but am stuck on both the Heat Equation and Wave Equation. Identify the shared unmet hard prerequisite roots and generate an acyclic two-week catch-up order."*
 
 ---
 
